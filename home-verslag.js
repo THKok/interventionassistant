@@ -65,6 +65,7 @@
     try { data = await fetchProc(url); } catch (e) { return; }
     if (url !== currentUrl) return;              // inmiddels iets anders gekozen
     setBi($('hp-proc'), data.nl, data.en);
+    $('hp-head').hidden = false;
     const open = $('hp-open');
     open.href = url; open.hidden = false;
     const empty = $('hp-empty'), wrap = $('hp-wrap'), tabs = $('hp-tabs');
@@ -99,7 +100,60 @@
     timer = setTimeout(() => load(item.getAttribute('href'), true), 120);
   }
 
+  // ── Zoekveld in het verslagpaneel: kiest een procedure en laadt het verslag (navigeert niet) ──
+  function initPanelSearch() {
+    const q = $('hp-q'), box = $('hp-results');
+    if (!q || !box) return;
+    let fuse = null, items = [], active = -1;
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function ensureFuse() {
+      if (fuse || typeof Fuse === 'undefined' || typeof PROCEDURES === 'undefined') return fuse;
+      // alleen procedures met een standaardverslag (MDO, materiaal en disclaimer hebben er geen)
+      const withReport = PROCEDURES.filter(p => !/^(mdo|materiaal)\//.test(p.url) && !/disclaimer/.test(p.url));
+      fuse = new Fuse(withReport, { keys: [{ name: 'naam', weight: 0.5 }, { name: 'trefwoorden', weight: 0.4 }, { name: 'subcategorie', weight: 0.1 }], threshold: 0.35, minMatchCharLength: 2 });
+      return fuse;
+    }
+    function close() { box.hidden = true; active = -1; q.setAttribute('aria-expanded', 'false'); }
+    function mark() {
+      [...box.children].forEach((el, i) => el.classList.toggle('active', i === active));
+      const el = box.children[active]; if (el) el.scrollIntoView({ block: 'nearest' });
+    }
+    function choose(i) {
+      const it = items[i]; if (!it) return;
+      currentUrl = null;               // altijd opnieuw tonen, ook als het dezelfde is
+      load(it.url, true);
+      q.value = ''; close();
+    }
+    function render() {
+      const term = q.value.trim();
+      if (term.length < 2 || !ensureFuse()) { close(); return; }
+      items = fuse.search(term).slice(0, 6).map(r => r.item);
+      if (!items.length) {
+        const en = lang() === 'en';
+        box.innerHTML = '<div class="hp-noresult">' + (en ? 'No results for' : 'Geen resultaten voor') + ' "' + esc(term) + '"</div>';
+      } else {
+        box.innerHTML = items.map((p, i) => '<button type="button" role="option" class="hp-result" data-i="' + i + '"><span class="hp-r-name">' + esc(p.naam) + '</span><span class="hp-r-cat">' + esc(p.subcategorie || p.categorie) + '</span></button>').join('');
+      }
+      active = items.length ? 0 : -1; mark();
+      box.hidden = false; q.setAttribute('aria-expanded', 'true');
+    }
+    q.addEventListener('input', render);
+    q.addEventListener('focus', () => { if (q.value.trim().length >= 2) render(); });
+    q.addEventListener('keydown', e => {
+      if (box.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (!items.length) return;
+        active = e.key === 'ArrowDown' ? (active + 1) % items.length : (active <= 0 ? items.length - 1 : active - 1);
+        mark();
+      } else if (e.key === 'Enter') { e.preventDefault(); choose(active < 0 ? 0 : active); }
+      else if (e.key === 'Escape') { close(); }
+    });
+    box.addEventListener('mousedown', e => { const b = e.target.closest('.hp-result'); if (b) { e.preventDefault(); choose(+b.dataset.i); } });
+    document.addEventListener('click', e => { if (!e.target.closest('.hp-search')) close(); });
+  }
+
   function init() {
+    initPanelSearch();
     const results = document.querySelector('.hero-results');
     if (!results || !$('hp')) return;
     // Nieuwe resultaten of een ander actief resultaat (pijltjes) → verslag bijwerken

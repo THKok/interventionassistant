@@ -31,12 +31,17 @@
       </div>
     </div>
     <section class="hero-preview hp-live" id="hp" aria-live="polite">
-      <div class="hp-head">
+      <div class="hp-search" role="search">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M10 9H8"/> <path d="M16 13H8"/> <path d="M16 17H8"/></svg>
+        <input id="hp-q" type="search" autocomplete="off" aria-label="Zoek standaardverslag" aria-controls="hp-results" placeholder="Zoek hier naar het standaardverslag van een procedure" data-placeholder-nl="Zoek hier naar het standaardverslag van een procedure" data-placeholder-en="Search here for the standard report of a procedure">
+        <div class="hp-results" id="hp-results" role="listbox" hidden></div>
+      </div>
+      <div class="hp-head" id="hp-head" hidden>
         <span class="hp-title" data-nl="Standaardverslag" data-en="Standard report">Standaardverslag</span>
         <span class="hp-proc" id="hp-proc"></span>
       </div>
-      <div class="hp-empty" id="hp-empty">
-        <p data-nl="Zoek hier naar het standaardverslag van een procedure." data-en="Search here for the standard report of a procedure.">Zoek hier naar het standaardverslag van een procedure.</p>
+      <div class="hp-empty" id="hp-empty" hidden>
+        <p></p>
       </div>
       <div class="hp-tabs" id="hp-tabs" hidden></div>
       <div class="verslag-wrap hp-wrap" id="hp-wrap" hidden>

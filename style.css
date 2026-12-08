@@ -1151,3 +1151,40 @@ a.hp-foot { height: 36px; }
   .hero { padding: 1.5rem 1rem 1.75rem; margin-bottom: 1.25rem; }
   .hero h1 { font-size: 1.75rem; }
 }
+
+/* ── Zoekveld in het verslagpaneel ── */
+.hp-search {
+  position: relative;
+  display: flex; align-items: center; gap: 0.6rem;
+  height: 48px; padding: 0 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.hp-search > .ic { color: var(--slate-muted); width: 16px; height: 16px; }
+.hp-search input {
+  flex: 1; min-width: 0; height: 100%;
+  background: transparent; border: none; outline: none;
+  font: 400 0.9375rem var(--font-sans); color: var(--slate-ink);
+}
+.hp-search input::placeholder { color: var(--slate-muted); }
+.hp-search input::-webkit-search-cancel-button { display: none; }
+.hp-search:focus-within { box-shadow: inset 0 -1px 0 rgba(133,180,240,0.6); }
+.hp-results {
+  position: absolute; left: 0.5rem; right: 0.5rem; top: calc(100% + 4px); z-index: 20;
+  background: #1e212a; border-radius: 12px; padding: 4px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px rgba(255,255,255,0.08), 0 24px 48px -16px rgba(0,0,0,0.7);
+}
+.hp-results[hidden], .hp-head[hidden] { display: none; }
+.hp-result {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  width: 100%; padding: 0.55rem 0.7rem; border: none; border-radius: 8px; cursor: pointer;
+  background: transparent; text-align: left; font-family: var(--font-sans);
+}
+.hp-result.active, .hp-result:hover { background: rgba(255,255,255,0.07); }
+.hp-r-name { color: var(--slate-ink); font-size: 0.875rem; }
+.hp-r-cat { color: var(--slate-muted); font-size: 0.75rem; white-space: nowrap; }
+.hp-noresult { padding: 0.75rem; color: var(--slate-muted); font-size: 0.85rem; text-align: center; }
+.hp-live .hp-head { border-bottom: none; height: 36px; padding-top: 0.25rem; }
+.hero .hero-preview.hp-live { overflow: visible; }
+.hp-live .hp-search { border-radius: var(--r-card) var(--r-card) 0 0; }
+.hp-live a.hp-foot { border-radius: 0 0 var(--r-card) var(--r-card); }
+.hp-live:not(:has(#hp-head:not([hidden]))) .hp-search { border-bottom-color: transparent; }
