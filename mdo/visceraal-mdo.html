@@ -11,7 +11,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#1e6db5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
   <style>
     .mdo-wrap {
@@ -35,7 +35,7 @@
       background: var(--card);
       border-bottom: 1px solid var(--border);
       padding: 0.6rem 1rem;
-      font-family: 'Nunito', sans-serif;
+      font-family: var(--font-sans);
       font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;
@@ -57,7 +57,7 @@
     .mdo-content { min-width: 0; }
     .mdo-section { margin-bottom: 2.5rem; }
     .mdo-h2 {
-      font-family: 'Nunito', sans-serif;
+      font-family: var(--font-sans);
       font-size: 1.2rem;
       font-weight: 800;
       color: var(--text);
@@ -66,7 +66,7 @@
       border-bottom: 2px solid var(--blue);
     }
     .mdo-h3 {
-      font-family: 'Nunito', sans-serif;
+      font-family: var(--font-sans);
       font-size: 0.95rem;
       font-weight: 700;
       color: var(--text);
@@ -98,7 +98,7 @@
     .class-card.oranje { border-top: 3px solid var(--orange); }
     .class-card.geel { border-top: 3px solid #c8a400; }
     .class-card.groen { border-top: 3px solid var(--teal); }
-    .class-nr { font-family: 'Nunito', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--text); }
+    .class-nr { font-family: var(--font-sans); font-size: 1.4rem; font-weight: 800; color: var(--text); }
     .class-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; }
     .class-desc { font-size: 0.75rem; color: var(--text); margin-top: 0.35rem; line-height: 1.4; }
 
@@ -125,7 +125,7 @@
       background: var(--blue); color: white;
       font-size: 0.7rem; font-weight: 800;
       display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; font-family: 'Nunito', sans-serif;
+      flex-shrink: 0; font-family: var(--font-sans);
     }
     .bb-nr.red { background: var(--red); }
     .bb-nr.teal { background: var(--teal); }

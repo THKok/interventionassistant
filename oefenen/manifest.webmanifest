@@ -1,6 +1,6 @@
 {
- "name": "VGT-oefenen · InterventionAssistant",
- "short_name": "VGT-oefenen",
+ "name": "VGT oefenen · InterventionAssistant",
+ "short_name": "VGT oefenen",
  "start_url": "/oefenen/",
  "scope": "/oefenen/",
  "display": "standalone",

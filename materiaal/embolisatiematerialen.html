@@ -11,12 +11,12 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#1e6db5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
   <style>
     .embo-intro {
-      background: #f3f1fa;
-      border-left: 3px solid #6040a0;
+      background: var(--purple-light);
+      border-left: 3px solid var(--purple);
       padding: 0.85rem 1.1rem;
       border-radius: 0 6px 6px 0;
       margin-bottom: 1.5rem;
@@ -27,20 +27,20 @@
     .embo-intro p:first-child { margin-top: 0; }
     .embo-intro p:last-child { margin-bottom: 0; }
     .draft-flag {
-      background: #fff8ee;
+      background: var(--orange-light);
       border: 1px dashed var(--orange, #cc7a00);
-      color: #8a5a00;
+      color: var(--orange);
       padding: 0.6rem 0.85rem;
       border-radius: 6px;
       font-size: 0.82rem;
       margin-bottom: 1.25rem;
     }
     .embo-table td:first-child { font-weight: 600; color: var(--blue); white-space: nowrap; }
-    .note.teal { border-color: var(--teal); background: #eefafa; }
-    .note.purple { border-color: #6040a0; background: #f3f1fa; }
+    .note.teal { border-color: var(--teal); background: var(--teal-light); }
+    .note.purple { border-color: var(--purple); background: var(--purple-light); }
   
     /* Dark mode: vaste lichte achtergrond zou de lichte tekst onleesbaar maken. */
-    html[data-theme="dark"] .embo-intro { background: #1c142c; }
+    
   </style>
 </head>
 <body>
@@ -63,7 +63,7 @@
     </div>
   </div>
 
-  <div class="draft-flag" data-nl="⚠ CONCEPT — deze pagina is door Claude opgezet als skelet met een eerste invulling. Inhoud (merknamen, maten, indicaties) moet klinisch gecontroleerd en aangevuld worden met wat daadwerkelijk op de plank ligt." data-en="⚠ DRAFT — this page was set up by Claude as a skeleton with a first draft. Content (brand names, sizes, indications) must be clinically reviewed and completed with what is actually on the shelf.">⚠ CONCEPT — deze pagina is door Claude opgezet als skelet met een eerste invulling. Inhoud (merknamen, maten, indicaties) moet klinisch gecontroleerd en aangevuld worden met wat daadwerkelijk op de plank ligt.</div>
+  <div class="draft-flag" data-nl="Concept: deze pagina is door Claude opgezet als skelet met een eerste invulling. Inhoud (merknamen, maten, indicaties) moet klinisch gecontroleerd en aangevuld worden met wat daadwerkelijk op de plank ligt." data-en="Draft: this page was set up by Claude as a skeleton with a first draft. Content (brand names, sizes, indications) must be clinically reviewed and completed with what is actually on the shelf.">Concept: deze pagina is door Claude opgezet als skelet met een eerste invulling. Inhoud (merknamen, maten, indicaties) moet klinisch gecontroleerd en aangevuld worden met wat daadwerkelijk op de plank ligt.</div>
 
   <div class="embo-intro">
     <p data-nl="Embolica worden ingedeeld naar werkingsduur (permanent vs. tijdelijk), niveau van occlusie (proximaal vs. distaal/capillair) en vorm (mechanisch, particulair of vloeibaar). De keuze hangt af van het doel: bloeding stoppen, een tumor devasculariseren, een vaatmalformatie behandelen of een doelorgaan verkleinen." data-en="Embolics are classified by duration of action (permanent vs. temporary), level of occlusion (proximal vs. distal/capillary) and form (mechanical, particulate or liquid). The choice depends on the goal: stopping bleeding, devascularizing a tumour, treating a vascular malformation or reducing a target organ.">Embolica worden ingedeeld naar werkingsduur (permanent vs. tijdelijk), niveau van occlusie (proximaal vs. distaal/capillair) en vorm (mechanisch, particulair of vloeibaar). De keuze hangt af van het doel: bloeding stoppen, een tumor devasculariseren, een vaatmalformatie behandelen of een doelorgaan verkleinen.</p>

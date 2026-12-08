@@ -91,11 +91,9 @@ const NAV_ITEMS = [
     ]
   },
   {
-    label: 'Oefenen', label_en: 'Practice',
-    dot: '#138a8a',
-    items: [
-      { label: 'VGT-oefenen (radiologie)', label_en: 'Progress test practice (radiology)', url: 'oefenen/index.html' },
-    ]
+    // Directe link, geen uitklapmenu
+    label: 'VGT oefenen', label_en: 'VGT practice',
+    url: 'oefenen/index.html',
   }
 ];
 
@@ -138,6 +136,10 @@ function buildNav() {
   const logo = `<a class="logo" href="${prefix}index.html">Intervention<span>Assistant</span></a>`;
 
   const dropdowns = NAV_ITEMS.map((group, i) => {
+    if (group.url) {
+      const cur = curPath.endsWith(group.url) || curPath.includes('/' + group.url.split('/')[0] + '/');
+      return `<div class="nav-item"><a class="nav-btn${cur ? ' current' : ''}" href="${prefix + group.url}">${biLabel(group.label, group.label_en)}</a></div>`;
+    }
     const ddId = 'dd-' + i;
     const dotClass = group.dot ? '' : getDotClass(group.label);
     const dotStyle = group.dot ? `style="background:${group.dot}"` : '';
@@ -151,10 +153,10 @@ function buildNav() {
         </div>`;
       }
       const badge = item.badge ? `<span class="dropdown-badge">${item.badge}</span>` : '';
-      return `<div class="dropdown-item" onclick="window.location='${url}'">
+      return `<a class="dropdown-item" href="${url}">
         <span class="dropdown-dot ${dotClass}" ${dotStyle}></span>
         ${biLabel(item.label, item.label_en)}${badge}
-      </div>`;
+      </a>`;
     };
     // Groepeer items onder hun subkopje. Items vóór het eerste subkopje
     // (of in groepen zonder subkopjes) horen bij een naamloze groep.
@@ -182,33 +184,34 @@ function buildNav() {
     }).join('');
 
     return `<div class="nav-item">
-      <button class="nav-btn" onclick="toggleDropdown('${ddId}')">${biLabel(group.label, group.label_en)} <span class="chevron">▾</span></button>
+      <button class="nav-btn" type="button" aria-expanded="false" aria-controls="${ddId}" onclick="toggleDropdown('${ddId}')">${biLabel(group.label, group.label_en)} <span class="chevron">▾</span></button>
       <div class="dropdown" id="${ddId}">${itemsHTML}</div>
     </div>`;
   }).join('');
 
   const search = `<div class="nav-search-wrap">
     <input class="nav-search-input"
-      placeholder="⌕ Zoek procedure…"
-      data-placeholder-nl="⌕ Zoek procedure…"
-      data-placeholder-en="⌕ Search procedure…"
+      type="search" aria-label="Zoek procedure"
+      placeholder="Zoek procedure  /"
+      data-placeholder-nl="Zoek procedure  /"
+      data-placeholder-en="Search procedure  /"
       autocomplete="off">
     <div class="search-results"></div>
   </div>
-  <button id="lang-btn" onclick="toggleLang()" title="Switch to English"
-    style="background:none;border:1.5px solid var(--border);border-radius:5px;
-    padding:0.28rem 0.6rem;font-size:0.72rem;font-weight:700;color:var(--muted);
-    cursor:pointer;font-family:'Nunito',sans-serif;margin-left:0.35rem;
-    flex-shrink:0;transition:all 0.12s;"
-    onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue)'"
-    onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">EN</button>
-  <button id="theme-btn" class="theme-btn" onclick="toggleTheme()" title="Licht/donker" style="margin-left:0.35rem;flex-shrink:0;">🌙</button>`;
+  <button id="lang-btn" class="chip-btn" type="button" onclick="toggleLang()" title="Switch to English">EN</button>
+  <button id="theme-btn" class="chip-btn" type="button" onclick="toggleTheme()" title="Licht/donker" aria-label="Licht of donker thema">${themeIcon()}</button>`;
 
-  const hamburger = `<button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+  const hamburger = `<button class="hamburger" type="button" onclick="toggleMobileMenu()" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
     <span></span><span></span><span></span>
   </button>`;
 
   const mobileItems = NAV_ITEMS.map((group, gi0) => {
+    if (group.url) {
+      return `<div class="mob-group-label">${biLabel(group.label, group.label_en)}</div>
+      <a class="mob-item" href="${prefix + group.url}" onclick="closeMobileMenu()">
+        <span class="dropdown-dot nonvasc"></span>${biLabel(group.label === 'VGT oefenen' ? 'Naar de oefenomgeving' : group.label, group.label === 'VGT oefenen' ? 'Open the practice app' : group.label_en)}
+      </a>`;
+    }
     const dotClass = group.dot ? '' : getDotClass(group.label);
     const dotStyle = group.dot ? `style="background:${group.dot}"` : '';
     const header = `<div class="mob-group-label">${biLabel(group.label, group.label_en)}</div>`;
@@ -221,10 +224,10 @@ function buildNav() {
         </div>`;
       }
       const badge = item.badge ? `<span class="dropdown-badge">${item.badge}</span>` : '';
-      return `<div class="mob-item" onclick="window.location='${url}';closeMobileMenu()">
+      return `<a class="mob-item" href="${url}" onclick="closeMobileMenu()">
         <span class="dropdown-dot ${dotClass}" ${dotStyle}></span>
         ${biLabel(item.label, item.label_en)}${badge}
-      </div>`;
+      </a>`;
     };
     const subgroups = [];
     let cur = null;
@@ -248,7 +251,7 @@ function buildNav() {
 
   const mobileMenu = `<div class="mobile-menu" id="mobile-menu">
     <div class="mob-search-wrap">
-      <input class="mob-search-input" placeholder="⌕ Zoek procedure…" data-placeholder-nl="⌕ Zoek procedure…" data-placeholder-en="⌕ Search procedure…" autocomplete="off">
+      <input class="mob-search-input" type="search" aria-label="Zoek procedure" placeholder="Zoek procedure" data-placeholder-nl="Zoek procedure" data-placeholder-en="Search procedure" autocomplete="off">
     </div>
     ${mobileItems}
   </div>`;
@@ -280,7 +283,8 @@ function toggleDropdown(id) {
   const dd = document.getElementById(id), btn = dd.previousElementSibling, isOpen = dd.classList.contains('open');
   document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('open'));
-  if (!isOpen) { dd.classList.add('open'); btn.classList.add('open'); }
+  document.querySelectorAll('.nav-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  if (!isOpen) { dd.classList.add('open'); btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
 }
 
 function toggleSubcat(id) {
@@ -294,17 +298,58 @@ function toggleSubcat(id) {
 function toggleMobileMenu() {
   const menu = document.getElementById('mobile-menu');
   const ham = document.querySelector('.hamburger');
-  if (menu) { menu.classList.toggle('open'); ham.classList.toggle('open'); }
+  if (menu) { const o = menu.classList.toggle('open'); ham.classList.toggle('open', o); ham.setAttribute('aria-expanded', o ? 'true' : 'false'); }
 }
 
 function closeMobileMenu() {
   const menu = document.getElementById('mobile-menu');
   const ham = document.querySelector('.hamburger');
   if (menu) menu.classList.remove('open');
-  if (ham) ham.classList.remove('open');
+  if (ham) { ham.classList.remove('open'); ham.setAttribute('aria-expanded', 'false'); }
 }
 
 document.addEventListener('DOMContentLoaded', buildNav);
+
+// ═══════════════════════════════════════════
+// Toetsenbord: klikbare <div>'s (accordions, subkopjes, lijstitems)
+// bedienbaar maken met Tab + Enter/Spatie, en aria-expanded bijhouden.
+// Werkt op alle pagina's zonder de HTML per pagina aan te passen.
+// ═══════════════════════════════════════════
+function enhanceKeyboard(root) {
+  (root || document).querySelectorAll('[onclick]:not(a):not(button):not(input)').forEach(el => {
+    if (el.dataset.kb) return;
+    el.dataset.kb = '1';
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+    });
+  });
+  (root || document).querySelectorAll('.accordion > .acc-header').forEach(h => {
+    const acc = h.parentElement;
+    const sync = () => h.setAttribute('aria-expanded', acc.classList.contains('open') ? 'true' : 'false');
+    sync();
+    if (!h.dataset.kbObs) { h.dataset.kbObs = '1'; new MutationObserver(sync).observe(acc, { attributes: true, attributeFilter: ['class'] }); }
+  });
+}
+document.addEventListener('DOMContentLoaded', () => { enhanceKeyboard(); setTimeout(() => enhanceKeyboard(), 0); });
+
+// "/" focust het zoekveld (hero op de homepage, anders de nav); Esc sluit menu's
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const target = [document.querySelector('.hero-search input'), document.querySelector('.nav-search-input'), document.querySelector('.mob-search-input')]
+      .find(x => x && x.offsetParent !== null);
+    if (target) { e.preventDefault(); target.focus(); target.select(); }
+    else if (document.querySelector('.hamburger')) { e.preventDefault(); toggleMobileMenu(); const m = document.querySelector('.mob-search-input'); if (m) m.focus(); }
+  }
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.nav-btn.open').forEach(b => { b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
+    closeMobileMenu();
+  }
+});
 // lang.js wordt apart geladen en initialiseert na buildNav
 
 // Vercel Web Analytics
@@ -330,9 +375,15 @@ function toggleTheme() {
   localStorage.setItem('ia-theme', next);
   updateThemeBtn();
 }
+const ICON_MOON = "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>";
+const ICON_SUN = "<circle cx=\"12\" cy=\"12\" r=\"4\"/> <path d=\"M12 2v2\"/> <path d=\"M12 20v2\"/> <path d=\"m4.93 4.93 1.41 1.41\"/> <path d=\"m17.66 17.66 1.41 1.41\"/> <path d=\"M2 12h2\"/> <path d=\"M20 12h2\"/> <path d=\"m6.34 17.66-1.41 1.41\"/> <path d=\"m19.07 4.93-1.41 1.41\"/>";
+function themeIcon() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (dark ? ICON_SUN : ICON_MOON) + '</svg>';
+}
 function updateThemeBtn() {
   const btn = document.getElementById('theme-btn');
-  if (btn) btn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+  if (btn) btn.innerHTML = themeIcon();
 }
 initTheme();
 document.addEventListener('DOMContentLoaded', updateThemeBtn);
