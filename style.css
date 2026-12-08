@@ -477,11 +477,11 @@ html[data-theme="dark"] .hero { border-bottom: 1px solid var(--border); }
 .proc-icon.purple  { color: var(--purple); background: var(--purple-light); }
 .proc-icon.red     { color: var(--red);    background: var(--red-light); }
 .proc-card { border-radius: var(--r-card); }
-.proc-card:has(.proc-icon.teal)   { --card-accent: var(--teal); }
-.proc-card:has(.proc-icon.purple) { --card-accent: var(--purple); }
-.proc-card:has(.proc-icon.teal) .proc-list-item:hover   { background: var(--teal-light); }
-.proc-card:has(.proc-icon.purple) .proc-list-item:hover { background: var(--purple-light); }
-.proc-card:not(:has(.proc-icon.teal, .proc-icon.purple)) .proc-list-item:hover { background: var(--blue-light); }
+.proc-card:has(.proc-icon.teal), .proc-card.cat-teal   { --card-accent: var(--teal); }
+.proc-card:has(.proc-icon.purple), .proc-card.cat-purple { --card-accent: var(--purple); }
+.proc-card:has(.proc-icon.teal) .proc-list-item:hover, .proc-card.cat-teal .proc-list-item:hover   { background: var(--teal-light); }
+.proc-card:has(.proc-icon.purple) .proc-list-item:hover, .proc-card.cat-purple .proc-list-item:hover { background: var(--purple-light); }
+.proc-card:not(:has(.proc-icon.teal, .proc-icon.purple)):not(.cat-teal):not(.cat-purple) .proc-list-item:hover { background: var(--blue-light); }
 .proc-card .proc-list-item:hover .proc-list-arr { color: var(--card-accent, var(--blue)); }
 .proc-card-title { font-family: var(--font-display); font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; color: var(--text); }
 .proc-card-sub { font-size: 0.8125rem; color: var(--muted); margin-top: 0.05rem; }
