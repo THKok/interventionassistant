@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Sheaths &amp; Katheters — InterventionAssistant</title>
+<title>Sheaths &amp; katheters — InterventionAssistant</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
@@ -12,7 +12,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#1e6db5">
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;family=Nunito+Sans:wght@300;400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&amp;family=Wix+Madefor+Display:wght@400;500;600&amp;family=Wix+Madefor+Text:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <link href="../style.css" rel="stylesheet"/>
 <style>
     .sheath-intro {
@@ -28,20 +28,20 @@
     .sheath-intro strong { color: var(--teal); }
     
     .fr-explain {
-      background: #f5f5f5;
+      background: var(--card);
       border-radius: 4px;
       padding: 0.8rem;
       margin: 0.5rem 0;
-      font-family: 'Nunito Sans', sans-serif;
+      font-family: var(--font-sans);
       font-size: 0.9rem;
     }
-    .fr-explain code { background: #fff; padding: 2px 4px; border-radius: 2px; font-size: 0.85rem; }
+    .fr-explain code { background: var(--white); padding: 2px 4px; border-radius: 2px; font-size: 0.85rem; }
     
     .sheath-color-table {
       width: 100%;
       border-collapse: collapse;
       margin: 1rem 0;
-      background: #fff;
+      background: var(--white);
     }
     .sheath-color-table th { 
       background: var(--bg);
@@ -53,7 +53,7 @@
     }
     .sheath-color-table td {
       padding: 0.8rem;
-      border-bottom: 1px solid #e0e0e0;
+      border-bottom: 1px solid var(--hair);
       font-size: 0.9rem;
     }
     .sheath-color-dot {
@@ -61,7 +61,7 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      border: 1px solid #999;
+      border: 1px solid var(--border);
       vertical-align: middle;
       margin-right: 0.5rem;
     }
@@ -72,7 +72,7 @@
       gap: 1rem;
       margin: 1.5rem 0;
       padding: 1rem;
-      background: #fafafa;
+      background: var(--card);
       border-radius: 4px;
       flex-wrap: wrap;
     }
@@ -90,7 +90,7 @@
       width: 100%;
       border-collapse: collapse;
       margin: 1rem 0;
-      background: #fff;
+      background: var(--white);
     }
     .katheter-table th {
       background: var(--bg);
@@ -102,10 +102,10 @@
     }
     .katheter-table td {
       padding: 0.8rem;
-      border-bottom: 1px solid #e0e0e0;
+      border-bottom: 1px solid var(--hair);
       font-size: 0.9rem;
     }
-    .katheter-table tr:hover { background: #f9f9f9; }
+    .katheter-table tr:hover { background: var(--card); }
 
     /* Katheter-vormen overzicht */
     .vormen-table td { vertical-align: middle; }
@@ -132,14 +132,14 @@
       margin-top: 0.4rem;
       font-size: 0.78rem;
       color: var(--muted, #666);
-      font-family: 'Nunito Sans', sans-serif;
+      font-family: var(--font-sans);
     }
     @media (max-width: 600px) {
       .vormen-table .vorm-naam { white-space: normal; }
       .vorm-fig svg { max-height: 90px; }
       .vorm-cell { gap: 0.8rem; }
     }
-    .note.teal { border-color: var(--teal); background: #eefafa; }
+    .note.teal { border-color: var(--teal); background: var(--teal-light); }
   
     /* Dark mode: vaste lichte/witte achtergronden zouden de lichte tekst
        onleesbaar maken; gebruik de themavariabelen. */
@@ -157,12 +157,12 @@
 <div class="breadcrumb">
 <a href="../index.html">Home</a><span class="sep">›</span>
 <a href="index.html">Materiaal</a><span class="sep">›</span>
-<span data-en="Sheaths &amp; Catheters" data-nl="Sheaths &amp; Katheters">Sheaths &amp; Katheters</span>
+<span data-en="Sheaths &amp; catheters" data-nl="Sheaths &amp; katheters">Sheaths &amp; katheters</span>
 </div>
 <div class="proc-header">
 <div class="proc-header-bar" style="background:#6040a0"></div>
 <div>
-<h1 data-en="Sheaths &amp; Catheters" data-nl="Sheaths &amp; Katheters">Sheaths &amp; Katheters</h1>
+<h1 data-en="Sheaths &amp; catheters" data-nl="Sheaths &amp; katheters">Sheaths &amp; katheters</h1>
 <p data-en="Overview of sheaths and diagnostic/therapeutic catheters in IR" data-nl="Overzicht van sheaths en diagnostische/therapeutische katheters in de IR">Overzicht van sheaths en diagnostische/therapeutische katheters in de IR</p>
 <div class="proc-meta">
 <span class="meta-pill" data-en="Materials" data-nl="Materiaal" style="background:#ece8f7;color:#6040a0">Materiaal</span>

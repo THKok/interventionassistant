@@ -11,12 +11,12 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#1e6db5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
   <style>
     .cd-intro {
-      background: #f3f1fa;
-      border-left: 3px solid #6040a0;
+      background: var(--purple-light);
+      border-left: 3px solid var(--purple);
       padding: 0.85rem 1.1rem;
       border-radius: 0 6px 6px 0;
       margin-bottom: 1.5rem;
@@ -28,11 +28,11 @@
     .cd-intro p:last-child { margin-bottom: 0; }
     .cd-spec { display:flex; flex-wrap:wrap; gap:0.4rem; margin:0.2rem 0 1rem; }
     .cd-spec .meta-pill { font-size:0.78rem; }
-    .note.teal { border-color: var(--teal); background: #eefafa; }
-    .note.purple { border-color: #6040a0; background: #f3f1fa; }
+    .note.teal { border-color: var(--teal); background: var(--teal-light); }
+    .note.purple { border-color: var(--purple); background: var(--purple-light); }
   
     /* Dark mode: vaste lichte achtergrond zou de lichte tekst onleesbaar maken. */
-    html[data-theme="dark"] .cd-intro { background: #1c142c; }
+    
   </style>
 </head>
 <body>

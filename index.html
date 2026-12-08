@@ -11,148 +11,168 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#1e6db5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <nav></nav>
 
-<div class="hero">
-  <h1>Intervention<span>Assistant</span></h1>
-  <p>Van indicatie tot standaardverslag — alles voor de interventiekamer op één plek<br>Materiaallijsten · Techniek · Standaardverslagen</p>
-  <div class="hero-search">
-    <input placeholder="Zoek procedure, bijv. 'nefrostomie' of 'PTA'…" data-placeholder-nl="Zoek procedure, bijv. 'nefrostomie' of 'PTA'…" data-placeholder-en="Search procedure, e.g. 'nephrostomy' or 'PTA'…" autocomplete="off">
-    <button>Zoek →</button>
-    <div class="hero-results search-results"></div>
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1 data-nl="Van indicatie tot standaardverslag" data-en="From indication to standard report">Van indicatie tot standaardverslag</h1>
+      <p class="hero-lead" data-nl="Stappenplannen, materiaallijsten en invulbare verslagen voor de interventiekamer." data-en="Step-by-step guides, equipment lists and fillable reports for the interventional suite.">Stappenplannen, materiaallijsten en invulbare verslagen voor de interventiekamer.</p>
+      <div class="hero-search" role="search">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/> <circle cx="11" cy="11" r="8"/></svg>
+        <input type="search" aria-label="Zoek procedure" placeholder="Zoek procedure, bijv. PTA" data-placeholder-nl="Zoek procedure, bijv. PTA" data-placeholder-en="Search procedure, e.g. PTA" autocomplete="off">
+        <kbd aria-hidden="true">/</kbd>
+        <div class="hero-results search-results" role="listbox"></div>
+      </div>
+    </div>
+    <section class="hero-preview hp-live" id="hp" aria-live="polite">
+      <div class="hp-search" role="search">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M10 9H8"/> <path d="M16 13H8"/> <path d="M16 17H8"/></svg>
+        <input id="hp-q" type="search" autocomplete="off" aria-label="Zoek standaardverslag" aria-controls="hp-results" placeholder="Zoek hier naar het standaardverslag van een procedure" data-placeholder-nl="Zoek hier naar het standaardverslag van een procedure" data-placeholder-en="Search here for the standard report of a procedure">
+        <div class="hp-results" id="hp-results" role="listbox" hidden></div>
+      </div>
+      <div class="hp-head" id="hp-head" hidden>
+        <span class="hp-title" data-nl="Standaardverslag" data-en="Standard report">Standaardverslag</span>
+        <span class="hp-proc" id="hp-proc"></span>
+      </div>
+      <div class="hp-empty" id="hp-empty">
+        <p></p>
+      </div>
+      <div class="hp-tabs" id="hp-tabs" hidden></div>
+      <div class="verslag-wrap hp-wrap" id="hp-wrap" hidden>
+        <div class="verslag" id="verslag-home"></div>
+        <button class="copy-btn" id="copy-home" type="button" onclick="copyVerslag('verslag-home','copy-home')">⎘ <span data-nl="Kopieer" data-en="Copy">Kopieer</span></button>
+      </div>
+      <a class="hp-foot" id="hp-open" href="#" hidden><span data-nl="Open de volledige procedure" data-en="Open the full procedure">Open de volledige procedure</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></a>
+    </section>
   </div>
-</div>
+</header>
 
-<div class="main">
+<div class="main main-home">
   <div class="proc-grid">
 
     <!-- Vasculair -->
     <div class="proc-card">
       <div class="proc-card-stripe vasc"></div>
       <div class="proc-card-head">
-        <div class="proc-icon" style="background:#ddeaf7">🩸</div>
         <div>
-          <div class="proc-card-title" data-nl="Vasculaire Procedures" data-en="Vascular Procedures">Vasculaire Procedures</div>
-          <div class="proc-card-sub" data-nl="Perifeer · Embolisatie · Access" data-en="Peripheral · Embolisation · Access">Perifeer · Embolisatie · Access</div>
+          <div class="proc-card-title" data-nl="Vasculaire procedures" data-en="Vascular procedures">Vasculaire procedures</div>
+          <div class="proc-card-sub" data-nl="Perifeer, embolisatie, access" data-en="Peripheral, embolisation, access">Perifeer, embolisatie, access</div>
         </div>
       </div>
       <div class="proc-list">
         <div class="proc-list-subhead" data-nl="Arterieel" data-en="Arterial">Arterieel</div>
-        <div class="proc-list-item" onclick="window.location='vasculair/evar.html'"><span data-nl="EVAR" data-en="EVAR">EVAR</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/pta-beenvaten.html'"><span data-nl="PTA ± stent beenvaten" data-en="PTA ± stent leg arteries">PTA ± stent beenvaten</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/rtpa-trombolyse.html'"><span data-nl="rTPA acuut bedreigd been" data-en="rTPA acute limb ischaemia">rTPA acuut bedreigd been</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="vasculair/evar.html"><span data-nl="EVAR" data-en="EVAR">EVAR</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/pta-beenvaten.html"><span data-nl="PTA ± stent beenvaten" data-en="PTA ± stent leg arteries">PTA ± stent beenvaten</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/rtpa-trombolyse.html"><span data-nl="rTPA acuut bedreigd been" data-en="rTPA acute limb ischaemia">rTPA acuut bedreigd been</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
         <div class="proc-list-subhead" data-nl="Embolisatie" data-en="Embolisation">Embolisatie</div>
-        <div class="proc-list-item" onclick="window.location='vasculair/bae.html'"><span data-nl="Bronchiaalarterie embolisatie" data-en="Bronchial artery embolisation">Bronchiaalarterie embolisatie</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/miltembolisatie.html'"><span data-nl="Miltembolisatie" data-en="Splenic artery embolisation">Miltembolisatie</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/nierembolisatie.html'"><span data-nl="Nierembolisatie" data-en="Renal artery embolisation">Nierembolisatie</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/pae.html'"><span data-nl="Prostaat arterie embolisatie" data-en="Prostate artery embolisation (PAE)">Prostaat arterie embolisatie</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/uterusembolisatie.html'"><span data-nl="Uterusembolisatie bij fluxus" data-en="Uterine embolisation (PPH)">Uterusembolisatie bij fluxus</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/uterusembolisatie-electief.html'"><span data-nl="Uterusembolisatie bij myomen/adenomyose" data-en="Uterine embolisation (fibroids/adenomyosis)">Uterusembolisatie bij myomen/adenomyose</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/vena-porta-embolisatie.html'"><span data-nl="Vena porta embolisatie (PVE)" data-en="Portal vein embolisation (PVE)">Vena porta embolisatie (PVE)</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="vasculair/bae.html"><span data-nl="Bronchiaalarterie embolisatie" data-en="Bronchial artery embolisation">Bronchiaalarterie embolisatie</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/miltembolisatie.html"><span data-nl="Miltembolisatie" data-en="Splenic artery embolisation">Miltembolisatie</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/nierembolisatie.html"><span data-nl="Nierembolisatie" data-en="Renal artery embolisation">Nierembolisatie</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/pae.html"><span data-nl="Prostaat arterie embolisatie" data-en="Prostate artery embolisation (PAE)">Prostaat arterie embolisatie</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/uterusembolisatie.html"><span data-nl="Uterusembolisatie bij fluxus" data-en="Uterine embolisation (PPH)">Uterusembolisatie bij fluxus</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/uterusembolisatie-electief.html"><span data-nl="Uterusembolisatie bij myomen/adenomyose" data-en="Uterine embolisation (fibroids/adenomyosis)">Uterusembolisatie bij myomen/adenomyose</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/vena-porta-embolisatie.html"><span data-nl="Vena porta embolisatie (PVE)" data-en="Portal vein embolisation (PVE)">Vena porta embolisatie (PVE)</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
         <div class="proc-list-subhead" data-nl="Veneus" data-en="Venous">Veneus</div>
-        <div class="proc-list-item" onclick="window.location='vasculair/centrale-lijn.html'"><span data-nl="Centrale lijn (CVC)" data-en="Central venous catheter (CVC)">Centrale lijn (CVC)</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/dialysekatheter.html'"><span data-nl="Dialysekatheter (getunneld)" data-en="Tunnelled dialysis catheter">Dialysekatheter (getunneld)</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/picc-lijn.html'"><span data-nl="PICC-lijn plaatsing" data-en="PICC line placement">PICC-lijn plaatsing</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/port-a-cath.html'"><span data-nl="Port-a-cath plaatsing" data-en="Port-a-cath placement">Port-a-cath plaatsing</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/pulmonalis-angiografie.html'"><span data-nl="Pulmonalis angiografie" data-en="Pulmonary angiography">Pulmonalis angiografie</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/tips.html'"><span data-nl="TIPS" data-en="TIPS">TIPS</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='vasculair/vena-cava-filter.html'"><span data-nl="Vena cava filter" data-en="IVC filter">Vena cava filter</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="vasculair/centrale-lijn.html"><span data-nl="Centrale lijn (CVC)" data-en="Central venous catheter (CVC)">Centrale lijn (CVC)</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/dialysekatheter.html"><span data-nl="Dialysekatheter (getunneld)" data-en="Tunnelled dialysis catheter">Dialysekatheter (getunneld)</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/picc-lijn.html"><span data-nl="PICC-lijn plaatsing" data-en="PICC line placement">PICC-lijn plaatsing</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/port-a-cath.html"><span data-nl="Port-a-cath plaatsing" data-en="Port-a-cath placement">Port-a-cath plaatsing</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/pulmonalis-angiografie.html"><span data-nl="Pulmonalis angiografie" data-en="Pulmonary angiography">Pulmonalis angiografie</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/tips.html"><span data-nl="TIPS" data-en="TIPS">TIPS</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="vasculair/vena-cava-filter.html"><span data-nl="Vena cava filter" data-en="IVC filter">Vena cava filter</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
       </div>
     </div>
 
     <!-- Non-vasculair -->
-    <div class="proc-card">
+    <div class="proc-card cat-teal">
       <div class="proc-card-stripe nonvasc"></div>
       <div class="proc-card-head">
-        <div class="proc-icon" style="background:#d4eeee">💧</div>
         <div>
-          <div class="proc-card-title" data-nl="Non-vasculaire Procedures" data-en="Non-vascular Procedures">Non-vasculaire Procedures</div>
-          <div class="proc-card-sub" data-nl="Drainage · Biopsie · Galwegen" data-en="Drainage · Biopsy · Biliary">Drainage · Biopsie · Galwegen</div>
+          <div class="proc-card-title" data-nl="Non-vasculaire procedures" data-en="Non-vascular procedures">Non-vasculaire procedures</div>
+          <div class="proc-card-sub" data-nl="Drainage, biopsie, galwegen" data-en="Drainage, biopsy, biliary">Drainage, biopsie, galwegen</div>
         </div>
       </div>
       <div class="proc-list">
         <div class="proc-list-subhead" data-nl="Urogenitaal" data-en="Urogenital">Urogenitaal</div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/jj-katheter.html'"><span data-nl="Antegrade JJ-katheter" data-en="Antegrade JJ stent">Antegrade JJ-katheter</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/nierbiopt.html'"><span data-nl="Nierbiopt" data-en="Renal biopsy">Nierbiopt</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/nefrostomie.html'"><span data-nl="Percutane nefrostomie" data-en="Percutaneous nephrostomy">Percutane nefrostomie</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/wissel-nefrodrain.html'"><span data-nl="Wissel nefrodrain" data-en="Nephrostomy exchange">Wissel nefrodrain</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="non-vasculair/jj-katheter.html"><span data-nl="Antegrade JJ-katheter" data-en="Antegrade JJ stent">Antegrade JJ-katheter</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/nierbiopt.html"><span data-nl="Nierbiopt" data-en="Renal biopsy">Nierbiopt</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/nefrostomie.html"><span data-nl="Percutane nefrostomie" data-en="Percutaneous nephrostomy">Percutane nefrostomie</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/wissel-nefrodrain.html"><span data-nl="Wissel nefrodrain" data-en="Nephrostomy exchange">Wissel nefrodrain</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
         <div class="proc-list-subhead" data-nl="Lever &amp; galwegen" data-en="Liver &amp; biliary">Lever &amp; galwegen</div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/galblaasdrain.html'"><span data-nl="Galblaasdrainage (cholecystostomie)" data-en="Cholecystostomy">Galblaasdrainage (cholecystostomie)</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/hj-dilatatie.html'"><span data-nl="HJ-dilatatietraject" data-en="HJ dilatation pathway">HJ-dilatatietraject</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/leverbiopt.html'"><span data-nl="Leverbiopt" data-en="Liver biopsy">Leverbiopt</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/levercyste.html'"><span data-nl="Levercyste scleroseren" data-en="Liver cyst sclerotherapy">Levercyste scleroseren</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/ptcd.html'"><span data-nl="PTCD galwegdrainage" data-en="PTCD biliary drainage">PTCD galwegdrainage</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/biliary-stenting.html'"><span data-nl="Stentplaatsing galwegen" data-en="Biliary stenting">Stentplaatsing galwegen</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="non-vasculair/galblaasdrain.html"><span data-nl="Galblaasdrainage (cholecystostomie)" data-en="Cholecystostomy">Galblaasdrainage (cholecystostomie)</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/hj-dilatatie.html"><span data-nl="HJ-dilatatietraject" data-en="HJ dilatation pathway">HJ-dilatatietraject</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/leverbiopt.html"><span data-nl="Leverbiopt" data-en="Liver biopsy">Leverbiopt</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/levercyste.html"><span data-nl="Levercyste scleroseren" data-en="Liver cyst sclerotherapy">Levercyste scleroseren</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/ptcd.html"><span data-nl="PTCD galwegdrainage" data-en="PTCD biliary drainage">PTCD galwegdrainage</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/biliary-stenting.html"><span data-nl="Stentplaatsing galwegen" data-en="Biliary stenting">Stentplaatsing galwegen</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
         <div class="proc-list-subhead" data-nl="Drainage" data-en="Drainage">Drainage</div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/abcesdrainage.html'"><span data-nl="Abcesdrainage" data-en="Abscess drainage">Abcesdrainage</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/ascitesdrainage.html'"><span data-nl="Ascitesdrainage" data-en="Ascites drainage">Ascitesdrainage</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/permanente-ascitesdrain.html'"><span data-nl="Permanente ascitesdrain (IPC)" data-en="Indwelling peritoneal catheter (IPC)">Permanente ascitesdrain (IPC)</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/thoraxdrainage.html'"><span data-nl="Thoraxdrainage / pleurapunctie" data-en="Thoracic drainage / thoracentesis">Thoraxdrainage / pleurapunctie</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="non-vasculair/abcesdrainage.html"><span data-nl="Abcesdrainage" data-en="Abscess drainage">Abcesdrainage</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/ascitesdrainage.html"><span data-nl="Ascitesdrainage" data-en="Ascites drainage">Ascitesdrainage</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/permanente-ascitesdrain.html"><span data-nl="Permanente ascitesdrain (IPC)" data-en="Indwelling peritoneal catheter (IPC)">Permanente ascitesdrain (IPC)</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/thoraxdrainage.html"><span data-nl="Thoraxdrainage / pleurapunctie" data-en="Thoracic drainage / thoracentesis">Thoraxdrainage / pleurapunctie</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
         <div class="proc-list-subhead" data-nl="Overig" data-en="Other">Overig</div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/lumbaalpunctie.html'"><span data-nl="Lumbaalpunctie (doorlichting)" data-en="Lumbar puncture (fluoroscopy)">Lumbaalpunctie (doorlichting)</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/gastrostomie.html'"><span data-nl="Percutane gastrostomie (PRG)" data-en="Percutaneous gastrostomy (PRG)">Percutane gastrostomie (PRG)</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/ablatie-schildklier.html'"><span data-nl="Schildklierablatie (RFA)" data-en="Thyroid ablation (RFA)">Schildklierablatie (RFA)</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/morel-lavallee.html'"><span data-nl="Sclerosering Morel-Lavallée" data-en="Morel-Lavallée sclerotherapy">Sclerosering Morel-Lavallée</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='non-vasculair/schildkliercyste.html'"><span data-nl="Sclerosering schildkliercyste" data-en="Thyroid cyst sclerotherapy">Sclerosering schildkliercyste</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="non-vasculair/lumbaalpunctie.html"><span data-nl="Lumbaalpunctie (doorlichting)" data-en="Lumbar puncture (fluoroscopy)">Lumbaalpunctie (doorlichting)</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/gastrostomie.html"><span data-nl="Percutane gastrostomie (PRG)" data-en="Percutaneous gastrostomy (PRG)">Percutane gastrostomie (PRG)</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/ablatie-schildklier.html"><span data-nl="Schildklierablatie (RFA)" data-en="Thyroid ablation (RFA)">Schildklierablatie (RFA)</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/morel-lavallee.html"><span data-nl="Sclerosering Morel-Lavallée" data-en="Morel-Lavallée sclerotherapy">Sclerosering Morel-Lavallée</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="non-vasculair/schildkliercyste.html"><span data-nl="Sclerosering schildkliercyste" data-en="Thyroid cyst sclerotherapy">Sclerosering schildkliercyste</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
       </div>
     </div>
 
     <!-- Oncologie -->
-    <div class="proc-card">
+    <div class="proc-card cat-purple">
       <div class="proc-card-stripe" style="background:#7b4fa6"></div>
       <div class="proc-card-head">
-        <div class="proc-icon" style="background:#ece8f7">🎯</div>
         <div>
-          <div class="proc-card-title" data-nl="Interventionele Oncologie" data-en="Interventional Oncology">Interventionele Oncologie</div>
-          <div class="proc-card-sub" data-nl="Ablatie · TACE · Y-90" data-en="Ablation · TACE · Y-90">Ablatie · TACE · Y-90</div>
+          <div class="proc-card-title" data-nl="Interventionele oncologie" data-en="Interventional oncology">Interventionele oncologie</div>
+          <div class="proc-card-sub" data-nl="Ablatie, TACE, Y-90" data-en="Ablation, TACE, Y-90">Ablatie, TACE, Y-90</div>
         </div>
       </div>
       <div class="proc-list">
-        <div class="proc-list-item" onclick="window.location='oncologie/ablatie-lever.html'"><span data-nl="Leverablatie (RFA/MWA)" data-en="Liver ablation (RFA/MWA)">Leverablatie (RFA/MWA)</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="oncologie/ablatie-lever.html"><span data-nl="Leverablatie (RFA/MWA)" data-en="Liver ablation (RFA/MWA)">Leverablatie (RFA/MWA)</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
         <div class="proc-list-item" style="color:var(--muted)"><span data-nl="TACE / chemoembolisatie" data-en="TACE / chemoembolisation">TACE / chemoembolisatie</span> <span style="font-size:0.68rem" data-nl="binnenkort" data-en="coming soon">binnenkort</span></div>
         <div class="proc-list-item" style="color:var(--muted)"><span data-nl="Y-90 / SIRT" data-en="Y-90 / SIRT">Y-90 / SIRT</span> <span style="font-size:0.68rem" data-nl="binnenkort" data-en="coming soon">binnenkort</span></div>
       </div>
     </div>
 
     <!-- MDO -->
-    <div class="proc-card">
+    <div class="proc-card cat-purple">
       <div class="proc-card-stripe" style="background:#6040a0"></div>
       <div class="proc-card-head">
-        <div class="proc-icon" style="background:#ece8f7">👥</div>
         <div>
-          <div class="proc-card-title" data-nl="MDO Besprekingen" data-en="MDT Meetings">MDO Besprekingen</div>
-          <div class="proc-card-sub" data-nl="Shunt · Bekken/Been · Aorta · Visceraal" data-en="Shunt · Pelvic/Leg · Aorta · Visceral">Shunt · Bekken/Been · Aorta · Visceraal</div>
+          <div class="proc-card-title" data-nl="MDO-besprekingen" data-en="MDT meetings">MDO-besprekingen</div>
+          <div class="proc-card-sub" data-nl="Shunt, bekken/been, aorta, visceraal" data-en="Shunt, pelvic/leg, aorta, visceral">Shunt, bekken/been, aorta, visceraal</div>
         </div>
       </div>
       <div class="proc-list">
-        <div class="proc-list-item" onclick="window.location='mdo/aorta-mdo.html'"><span data-nl="Aorta MDO" data-en="Aortic MDT">Aorta MDO</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='mdo/shunt-mdo.html'"><span data-nl="Shunt MDO" data-en="Shunt MDT">Shunt MDO</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='mdo/vaatchirurgie-mdo.html'"><span data-nl="Vaatchirurgie MDO — Bekken/Been" data-en="Vascular MDT — Pelvic/Leg">Vaatchirurgie MDO — Bekken/Been</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='mdo/visceraal-mdo.html'"><span data-nl="Visceraal MDO — Mesenteriaal" data-en="Visceral MDT — Mesenteric">Visceraal MDO — Mesenteriaal</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="mdo/aorta-mdo.html"><span data-nl="Aorta MDO" data-en="Aortic MDT">Aorta MDO</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="mdo/shunt-mdo.html"><span data-nl="Shunt MDO" data-en="Shunt MDT">Shunt MDO</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="mdo/vaatchirurgie-mdo.html"><span data-nl="Vaatchirurgie MDO — Bekken/Been" data-en="Vascular MDT — Pelvic/Leg">Vaatchirurgie MDO — Bekken/Been</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="mdo/visceraal-mdo.html"><span data-nl="Visceraal MDO — Mesenteriaal" data-en="Visceral MDT — Mesenteric">Visceraal MDO — Mesenteriaal</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
       </div>
     </div>
 
     <!-- Materiaal -->
-    <div class="proc-card">
+    <div class="proc-card cat-purple">
       <div class="proc-card-stripe" style="background:#6040a0"></div>
       <div class="proc-card-head">
-        <div class="proc-icon" style="background:#ece8f7">🧰</div>
         <div>
           <div class="proc-card-title" data-nl="Materiaal" data-en="Equipment">Materiaal</div>
-          <div class="proc-card-sub" data-nl="Sheaths · Katheters · Draden · Embolica · Closure · Antistolling" data-en="Sheaths · Catheters · Wires · Embolics · Closure · Anticoagulation">Sheaths · Katheters · Draden · Embolica · Closure · Antistolling</div>
+          <div class="proc-card-sub" data-nl="Sheaths, katheters, draden, embolica, closure, antistolling" data-en="Sheaths, catheters, wires, embolics, closure, anticoagulation">Sheaths, katheters, draden, embolica, closure, antistolling</div>
         </div>
       </div>
       <div class="proc-list">
-        <div class="proc-list-item" onclick="window.location='materiaal/sheaths-en-katheters.html'"><span data-nl="Sheaths &amp; Katheters" data-en="Sheaths &amp; Catheters">Sheaths &amp; Katheters</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='materiaal/draden.html'"><span data-nl="Draden" data-en="Guidewires">Draden</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='materiaal/embolisatiematerialen.html'"><span data-nl="Embolisatiematerialen" data-en="Embolization materials">Embolisatiematerialen</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='materiaal/closure-devices.html'"><span data-nl="Closure devices" data-en="Closure devices">Closure devices</span> <span class="proc-list-arr">›</span></div>
-        <div class="proc-list-item" onclick="window.location='materiaal/antistolling.html'"><span data-nl="Antistolling" data-en="Anticoagulation">Antistolling</span> <span class="proc-list-arr">›</span></div>
+        <a class="proc-list-item" href="materiaal/sheaths-en-katheters.html"><span data-nl="Sheaths &amp; katheters" data-en="Sheaths &amp; catheters">Sheaths &amp; katheters</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="materiaal/draden.html"><span data-nl="Draden" data-en="Guidewires">Draden</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="materiaal/embolisatiematerialen.html"><span data-nl="Embolisatiematerialen" data-en="Embolization materials">Embolisatiematerialen</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="materiaal/closure-devices.html"><span data-nl="Closure devices" data-en="Closure devices">Closure devices</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
+        <a class="proc-list-item" href="materiaal/antistolling.html"><span data-nl="Antistolling" data-en="Anticoagulation">Antistolling</span> <span class="proc-list-arr" aria-hidden="true">›</span></a>
       </div>
     </div>
 
@@ -163,6 +183,8 @@
 <script src="procedures.js"></script>
 <script src="nav.js"></script>
 <script src="search.js"></script>
+<script src="verslag.js"></script>
+<script src="home-verslag.js"></script>
 <script src="lang.js"></script>
 </body>
 </html>

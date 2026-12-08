@@ -1,4 +1,4 @@
-/* VGT-oefenen · toegangspoort
+/* VGT oefenen · toegangspoort
    Vragen staan in Supabase en worden pas opgehaald na inloggen met een goedgekeurd account.
    Vul hieronder de Project URL en de anon/publishable key in (Supabase → Project Settings → API).
    De anon key mag publiek zijn: de beveiliging zit in de Row Level Security van de database. */
@@ -91,7 +91,7 @@ const IA_ADMIN_CONTACT = ""; // optioneel: e-mailadres dat afgewezen aanvragers 
   }
   function nav() {
     return h("nav", { class: "ia gutter" }, h("div", { class: "nav-in" },
-      h("a", { class: "logo", href: "/" }, "Intervention", h("span", { text: "Assistant" }), h("small", { text: "VGT-oefenen" })),
+      h("a", { class: "logo", href: "/" }, "Intervention", h("span", { text: "Assistant" }), h("small", { text: "VGT oefenen" })),
       h("div", { class: "nav-right" },
         session ? h("button", { class: "chip-btn", onclick: logout }, t("logout")) : null,
         h("button", { class: "chip-btn", onclick: () => { lang = lang === "nl" ? "en" : "nl"; try { localStorage.setItem("ia-lang", lang); } catch (e) {} draw(); } }, lang === "nl" ? "EN" : "NL"))));
@@ -366,14 +366,14 @@ const IA_ADMIN_CONTACT = ""; // optioneel: e-mailadres dat afgewezen aanvragers 
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAnswers(); });
     window.__iaFeedback = async (o) => { const { error } = await sb.from("feedback").insert(o); if (error) throw new Error(error.message); if (profile.is_admin) refreshCounts(); };
     window.__iaFootExtra = (hh) => [
-      hh("button", { class: "linkbtn", id: "ia-profile-link", title: t("profile"), onclick: () => openProfile() }, "👤 " + (profile.display_name || profile.name || session.user.email)),
+      hh("button", { class: "linkbtn", id: "ia-profile-link", title: t("profile"), onclick: () => openProfile() }, (profile.display_name || profile.name || session.user.email)),
       hh("span", { text: " · " }),
       profile.is_admin ? hh("button", { class: "linkbtn", id: "ia-admin-link", onclick: () => openAdmin() }, adminLabel()) : null,
       profile.is_admin ? hh("span", { text: " · " }) : null,
       hh("button", { class: "linkbtn", onclick: logout }, t("logout"))];
     const s = document.createElement("script"); s.src = "app.js?v=" + (window.IA_APP_VERSION || "1");
     s.onload = () => { if (profile.is_admin) { refreshCounts(); if (location.hash === "#beheer") openAdmin(); } if (location.hash === "#profiel") openProfile(); };
-    window.__iaRefreshFoot = () => { const b = document.getElementById("ia-profile-link"); if (b) b.textContent = "👤 " + (profile.display_name || profile.name || session.user.email); };
+    window.__iaRefreshFoot = () => { const b = document.getElementById("ia-profile-link"); if (b) b.textContent = (profile.display_name || profile.name || session.user.email); };
     document.body.append(s);
   }
 

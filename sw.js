@@ -12,7 +12,7 @@
 // automatisch opgeruimd bij activatie.
 // ══════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'ia-v5';
+const CACHE_VERSION = 'ia-v6';
 const FONT_CACHE    = 'ia-fonts-v1';   // fonts wijzigen niet; apart van de site-cache
 
 // Alles wat de site nodig heeft om volledig offline te werken.
@@ -77,6 +77,7 @@ const CORE = [
   '/procedures.js',
   '/materiaal.js',
   '/verslag.js',
+  '/home-verslag.js',
   '/fuse.min.js',
   '/site.webmanifest',
   '/favicon.ico',
