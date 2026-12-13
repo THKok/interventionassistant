@@ -39,7 +39,7 @@ const IA_ADMIN_CONTACT = ""; // optioneel: e-mailadres dat afgewezen aanvragers 
       qc_missing: "De database-uitbreiding voor controle is nog niet geïnstalleerd (08_controle.sql).", qc_topic_all: "Kies een onderwerp", qc_unrev: "nog niet nagekeken",
       f_claude: "Claude twijfelt: ", f_key: "Slechts {p}% goed (n={n}): klopt de sleutel?", f_dis: "Fout antwoord \u201e{c}\u201d vaker gekozen ({a}\u00d7) dan het juiste ({b}\u00d7)", f_disc: "Sterkere spelers scoren slechter ({a}% vs {b}%)",
       why_t: "Waarom de andere antwoorden niet kloppen",
-      stats: "Statistieken", st_answers: "Antwoorden", st_users: "Deelnemers", st_q: "Vragen beantwoord", st_7d: "Laatste 7 dagen", st_min: "Minimaal aantal antwoorden", st_hard: "Moeilijkst eerst", st_easy: "Makkelijkst eerst", st_most: "Meest beantwoord", st_pct: "% goed", st_first: "1e poging", st_none: "Nog geen antwoorden met dit minimum.", st_hint: "Lage % goed + één populaire foute keuze: controleer of de sleutel klopt. Bijna 100% goed: vraag is mogelijk te makkelijk.", st_choices: "Gekozen antwoorden", st_more: "Meer tonen",
+      stats: "Statistieken", st_people: "Per deelnemer", st_name: "Deelnemer", st_n7: "7 dagen", st_pct: "% goed", st_days: "Dagen actief", st_last: "Laatst actief", st_never: "nog niet", st_people_hint: "Alleen zichtbaar voor beheerders. Gesorteerd op laatste activiteit; goedgekeurde accounts zonder antwoorden staan onderaan.", st_answers: "Antwoorden", st_users: "Deelnemers", st_q: "Vragen beantwoord", st_7d: "Laatste 7 dagen", st_min: "Minimaal aantal antwoorden", st_hard: "Moeilijkst eerst", st_easy: "Makkelijkst eerst", st_most: "Meest beantwoord", st_pct: "% goed", st_first: "1e poging", st_none: "Nog geen antwoorden met dit minimum.", st_hint: "Lage % goed + één populaire foute keuze: controleer of de sleutel klopt. Bijna 100% goed: vraag is mogelijk te makkelijk.", st_choices: "Gekozen antwoorden", st_more: "Meer tonen",
       mail_sent: "Goedgekeurd — {e} heeft een e-mail gekregen met een inloglink.", mail_fail: "Goedgekeurd, maar de e-mail aan {e} kon niet worden verstuurd: ", resend_mail: "Mail opnieuw",
       not_configured: "De koppeling met de database is nog niet ingesteld (IA_SUPABASE_URL en IA_SUPABASE_ANON_KEY in gate.js).",
       privacy: "We bewaren je naam, e-mailadres, instelling en je oefenvoortgang, alleen voor deze oefenomgeving."
@@ -68,7 +68,7 @@ const IA_ADMIN_CONTACT = ""; // optioneel: e-mailadres dat afgewezen aanvragers 
       qc_missing: "The review database extension is not installed yet (08_controle.sql).", qc_topic_all: "Choose a topic", qc_unrev: "not reviewed yet",
       f_claude: "Claude unsure: ", f_key: "Only {p}% correct (n={n}): is the key right?", f_dis: "Wrong answer \u201c{c}\u201d chosen more often ({a}\u00d7) than the correct one ({b}\u00d7)", f_disc: "Stronger players score worse ({a}% vs {b}%)",
       why_t: "Why the other answers are wrong",
-      stats: "Statistics", st_answers: "Answers", st_users: "Participants", st_q: "Questions answered", st_7d: "Last 7 days", st_min: "Minimum number of answers", st_hard: "Hardest first", st_easy: "Easiest first", st_most: "Most answered", st_pct: "% correct", st_first: "1st attempt", st_none: "No answers yet with this minimum.", st_hint: "Low % correct + one popular wrong choice: check the answer key. Nearly 100% correct: the question may be too easy.", st_choices: "Chosen answers", st_more: "Show more",
+      stats: "Statistics", st_people: "Per participant", st_name: "Participant", st_n7: "7 days", st_pct: "% correct", st_days: "Active days", st_last: "Last active", st_never: "not yet", st_people_hint: "Visible to admins only. Sorted by last activity; approved accounts without answers are listed last.", st_answers: "Answers", st_users: "Participants", st_q: "Questions answered", st_7d: "Last 7 days", st_min: "Minimum number of answers", st_hard: "Hardest first", st_easy: "Easiest first", st_most: "Most answered", st_pct: "% correct", st_first: "1st attempt", st_none: "No answers yet with this minimum.", st_hint: "Low % correct + one popular wrong choice: check the answer key. Nearly 100% correct: the question may be too easy.", st_choices: "Chosen answers", st_more: "Show more",
       mail_sent: "Approved — {e} has received an email with a sign-in link.", mail_fail: "Approved, but the email to {e} could not be sent: ", resend_mail: "Email again",
       not_configured: "The database connection has not been configured yet (IA_SUPABASE_URL and IA_SUPABASE_ANON_KEY in gate.js).",
       privacy: "We store your name, email, institution and practice progress, only for this practice environment."
@@ -396,6 +396,33 @@ const IA_ADMIN_CONTACT = ""; // optioneel: e-mailadres dat afgewezen aanvragers 
   const FB_CAT = { key: ["Juiste antwoord klopt niet", "Answer key wrong"], unclear: ["Vraag/opties onduidelijk", "Question/options unclear"], image: ["Beeld klopt niet of ontbreekt", "Image wrong or missing"], explanation: ["Uitleg kan beter", "Explanation could be better"], other: ["Anders", "Other"] };
   const L = "ABCDEFGHIJ";
   let adminTab = "fb", adminMsg = null, stMin = 3, stSort = "hard", stLimit = 50;
+  /* per deelnemer: aantal antwoorden, % goed, actieve dagen en laatste activiteit (beheerder mag alle antwoorden en profielen lezen) */
+  async function peopleView(since) {
+    const rows = [];
+    for (let from = 0; from < 200000; from += 1000) {
+      const { data, error } = await sb.from("answers").select("user_id,day,correct,created_at").order("id").range(from, from + 999);
+      if (error) return h("p", { class: "gmsg bad", text: t("err") + error.message });
+      rows.push(...(data || [])); if (!data || data.length < 1000) break;
+    }
+    const { data: profs } = await sb.from("profiles").select("id,name,email,institution,status,is_admin");
+    const by = {};
+    (profs || []).filter(p => p.status === "approved").forEach(p => { by[p.id] = { p, n: 0, ok: 0, n7: 0, days: new Set(), last: null }; });
+    rows.forEach(r => {
+      const u = by[r.user_id] || (by[r.user_id] = { p: (profs || []).find(p => p.id === r.user_id) || { email: r.user_id.slice(0, 8) }, n: 0, ok: 0, n7: 0, days: new Set(), last: null });
+      u.n++; if (r.correct) u.ok++; if (r.day >= since) u.n7++; u.days.add(r.day); if (!u.last || r.created_at > u.last) u.last = r.created_at;
+    });
+    const list = Object.values(by).sort((a, b) => (b.last || "").localeCompare(a.last || "") || b.n - a.n);
+    const loc = lang === "nl" ? "nl-NL" : "en-GB";
+    const when = d => d ? new Date(d).toLocaleString(loc, { day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : t("st_never");
+    const td = (v, c) => h("td", { class: c || null, text: String(v) });
+    return h("details", { class: "gpeople", open: true }, h("summary", { text: t("st_people") + " (" + list.filter(u => u.n).length + ")" }),
+      h("p", { class: "hint", text: t("st_people_hint") }),
+      h("div", { class: "gtable-wrap" }, h("table", { class: "gtable" },
+        h("thead", {}, h("tr", {}, [t("st_name"), t("st_answers"), t("st_n7"), t("st_pct"), t("st_days"), t("st_last")].map((l, i) => h("th", { class: i ? "num" : null, text: l })))),
+        h("tbody", {}, list.map(u => h("tr", { class: u.n ? null : "muted" },
+          h("td", {}, h("div", { text: (u.p.name || u.p.email || "?") + (u.p.is_admin ? " ★" : "") }), h("div", { class: "hint", text: [u.p.institution, u.p.name ? u.p.email : null].filter(Boolean).join(" · ") })),
+          td(u.n, "num"), td(u.n7, "num"), td(u.n ? Math.round(100 * u.ok / u.n) : "–", "num"), td(u.days.size, "num"), td(when(u.last), "num")))))));
+  }
   async function statsView(Q, answerOf) {
     const since = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
     const [qs, days, tot] = await Promise.all([sb.from("question_stats").select("*").limit(5000), sb.from("answer_days").select("*").order("day", { ascending: false }).limit(60), sb.from("answer_totals").select("*").maybeSingle()]);
@@ -428,6 +455,7 @@ const IA_ADMIN_CONTACT = ""; // optioneel: e-mailadres dat afgewezen aanvragers 
         det);
     };
     return [h("div", { class: "resgrid" }, kpi(T.n, t("st_answers")), kpi(T.users, t("st_users")), kpi(T.questions, t("st_q")), kpi(last7, t("st_7d"))),
+      await peopleView(since),
       h("p", { class: "hint", text: t("st_hint") }), ctrl,
       list.length ? list.slice(0, stLimit).map(item) : h("p", { class: "muted", text: t("st_none") }),
       list.length > stLimit ? h("button", { class: "btn", onclick: () => { stLimit += 50; rerenderAdmin(); } }, t("st_more")) : null];

@@ -397,6 +397,13 @@ details.rev .inner { padding: 0 1rem 0.9rem; display: flex; flex-direction: colu
 .row.between { justify-content: space-between; }
 .greq { display: flex; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; border-top: 1px solid var(--hair); padding-block: 0.7rem; font-size: 0.88rem; }
 .greq.small { font-size: 0.8rem; padding-block: 0.4rem; }
+.gpeople summary { font-weight: 800; cursor: pointer; padding-block: 0.3rem; }
+.gtable-wrap { overflow-x: auto; }
+.gtable { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.gtable th { text-align: left; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.gtable td { padding: 0.45rem 0.5rem; border-top: 1px solid var(--hair); vertical-align: top; }
+.gtable .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gtable tr.muted td { color: var(--muted); }
 .gadmin details { margin-top: 0.8rem; font-size: 0.86rem; }
 .gpage { position: fixed; inset: 0; z-index: 500; background: var(--bg); overflow: auto; padding: max(1.2rem, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 3rem max(16px, env(safe-area-inset-left)); }
 .gpage-in { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.9rem; }
