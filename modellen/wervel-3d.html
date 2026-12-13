@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumbale wervel 3D — InterventionAssistant</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klinisch en rustig, voor uitleg aan collega's en coassistenten
+   IDEA: een PACS-lichtbak waarop één wervel ligt die je kunt draaien en doorsnijden
+   PICTURE: het 3D-model zelf, groot, op grafietgrond; labels als annotaties
+   COLOUR and TYPE: grafiet, botivoor, één rode annotatiekleur; IBM Plex Sans
+   LAYOUT: viewer links groot, infokaart + bediening rechts; onder 900px gestapeld */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#0c0d0e);--ink:light-dark(#141516,#ecebe7);--mut:light-dark(#5a5e62,#a2a6aa);--line:light-dark(#d8d9da,#2b2e31);--card:light-dark(#fff,#16181a);--acc:#ff4d3d;--acct:light-dark(#c92f1e,#ff7363);--stage:#101214}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+header{padding:22px max(3vw,16px) 14px;max-width:1440px;margin:0 auto}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+header p{margin:0;color:var(--mut);font-size:15px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px;max-width:1440px;margin:0 auto;padding:0 max(3vw,16px) 32px}
+.view{position:relative;height:clamp(440px,76vh,840px);background:radial-gradient(120% 90% at 50% 40%,#1b1f23,var(--stage));border-radius:14px;overflow:hidden;touch-action:none}
+.view canvas{display:block;width:100%;height:100%;cursor:grab}.view canvas:active{cursor:grabbing}
+#labs{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;pointer-events:auto;background:none;border:0;padding:0;color:#f3efe6;font:500 13px/1 "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap;transition:opacity .2s}
+.lab i{width:9px;height:9px;border-radius:50%;background:#f3efe6;box-shadow:0 0 0 2px rgba(16,18,20,.8);flex:none}
+.lab span{background:rgba(16,18,20,.78);padding:5px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.14)}
+.lab.l{flex-direction:row-reverse}
+.lab.on i{background:var(--acc)}.lab.on span{border-color:var(--acc);background:rgba(60,14,10,.85)}
+.lab.hid{opacity:.22}.lab.off{display:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#c9c4b8;font-size:15px;pointer-events:none}
+.hint{position:absolute;left:12px;bottom:10px;color:#8b9196;font-size:13px;pointer-events:none}
+.vname{position:absolute;right:14px;top:12px;color:#c9c4b8;font-size:13px;font-weight:600;pointer-events:none}
+.panel{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.info h2{font-size:22px;line-height:1.15;margin:0 0 8px}
+.info p{margin:0 0 10px;font-size:15.5px}
+.info .clin{border-left:3px solid var(--acc);padding-left:10px;margin:0;color:var(--ink)}
+.info .clin b{color:var(--acct)}
+.info .note{color:var(--mut);font-size:13px;margin:8px 0 0}
+h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button.c,.seg button{font:inherit;font-size:14px;min-height:38px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.c:hover,.seg button:hover{border-color:var(--mut)}
+button.c.on,.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px}
+.seg.v{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg button{padding:6px 4px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:6px 0 0}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.tog{display:grid;gap:2px}
+.tog label{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--acc)}
+.dis{opacity:.4;pointer-events:none}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.view{height:62vh;min-height:380px}.load{position:absolute;inset:0;display:grid;place-items:center;color:#c9c4b8;font-size:15px;pointer-events:none}
+.hint{display:none}}
+@media(prefers-reduced-motion:reduce){.lab{transition:none}}
+/* ingebed op een procedurepagina: geen kop, minder witruimte */
+html.embed header{display:none}html.embed .stage{padding-top:14px}
+</style>
+</head>
+<body>
+<script>if(window.self!==window.top)document.documentElement.classList.add("embed")</script>
+<header>
+<h1>Lumbale wervel in 3D</h1>
+<p>Schematisch model met proporties van een midlumbale wervel (± L3), optioneel met discus en wervel erboven. Draai, zoom, snijd door en klik op een structuur voor uitleg.</p>
+</header>
+<main class="stage">
+<div class="view" id="view">
+<div id="labs"></div>
+<div class="vname" id="vname">Schuin</div>
+<div class="load" id="load">Model opbouwen…</div>
+<div class="hint">Slepen: draaien · scrollen of knijpen: zoomen · rechts slepen: verschuiven</div>
+</div>
+<aside class="panel">
+<section class="card info" id="info" aria-live="polite"></section>
+<section class="card">
+<h3>Structuren</h3>
+<div class="chips" id="chips"></div>
+</section>
+<section class="card">
+<h3>Aanzicht</h3>
+<div class="seg v" id="views"></div>
+</section>
+<section class="card">
+<h3>Doorsnede</h3>
+<div class="seg" id="clip">
+<button data-c="none" class="on">Geen</button><button data-c="sag">Sagittaal</button><button data-c="ax">Axiaal</button><button data-c="cor">Coronaal</button><button data-c="naald" id="cNaald" hidden>Langs naald</button>
+</div>
+<div id="posw" class="dis">
+<input type="range" id="pos" min="-40" max="40" step="0.5" value="0" aria-label="Positie van de snede">
+<div class="row"><span id="posl">Positie</span><span id="posv">0 mm</span></div>
+</div>
+</section>
+<section class="card tog">
+<label><input type="checkbox" id="tLab" checked> Labels</label>
+<label><input type="checkbox" id="tCol"> Kleur per structuur</label>
+<label><input type="checkbox" id="tTr"> Transparant bot</label>
+<label><input type="checkbox" id="tBio"> Spondylodiscitisbiopt (craniaal, transpediculair)</label>
+<label><input type="checkbox" id="tVp"> Vertebroplastiek (naalden + cement)</label>
+<label><input type="checkbox" id="tRot"> Automatisch draaien</label>
+</section>
+</aside>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INFO={
+corpus:['Corpus vertebrae','Dragend deel van de wervel: een dunne corticale schil rond trabeculair bot met rood merg. Lumbaal niervormig en breder dan diep (hier ± 44 × 32 mm, hoogte ± 27 mm); de zijwand is in het midden licht ingesnoerd, de achterwand licht concaaf. Zet een doorsnede aan om cortex en spongiosa te zien.','Compressie- en burstfracturen, metastasen, hemangioom. Doelvolume bij vertebro- en kyfoplastiek; de integriteit van de achterwand bepaalt het risico op cementlekkage naar het wervelkanaal.'],
+eindplaat:['Eindplaat en ringapofyse','Craniale (dekplaat) en caudale (sluitplaat) begrenzing van het corpus: dunne subchondrale botplaat met kraakbenige eindplaat, licht concaaf, omgeven door de verdikte rand (ringapofyse) waarin de buitenste annulusvezels insereren. De discus wordt via de eindplaat door diffusie gevoed.','Schmorl-noduli, Modic-veranderingen, eindplaatimpressie bij osteoporotische fractuur. Een eindplaatdefect geeft risico op cementlekkage naar de discus.'],
+dekplaat:['Dekplaat','Craniale eindplaat van de onderste wervel. Het subchondrale, goed gevasculariseerde bot direct onder de eindplaat is bij volwassenen meestal de plek waar een hematogene spondylodiscitis begint.','Eerste doel van het biopt: de naald passeert de dekplaat bij voorkeur in een aangedaan, op MRI of CT afwijkend segment. Erosie en onscherpte van de dekplaat zijn vroege tekenen op CT.'],
+sluitplaat:['Sluitplaat','Caudale eindplaat van de wervel erboven. Bij spondylodiscitis zijn typisch beide eindplaten rond een aangedane discus betrokken, met oedeem aan weerszijden.','Eindpunt van het biopttraject: met de tip net voorbij de sluitplaat bemonster je dekplaat, discus en sluitplaat in één kern. Niet verder doorsteken dan nodig.'],
+discus:['Discus intervertebralis','Annulus fibrosus (lamellaire vezelring) rond de nucleus pulposus. Bij volwassenen vrijwel avasculair; voeding via diffusie door de eindplaten. Hier lumbaal ± 10 mm hoog, met lichte bolling buiten de ringapofyse.','Bij spondylodiscitis vaak hoogteverlies, vochtsignaal en aankleuring op MRI. Discusmateriaal en eindplaat samen geven de hoogste diagnostische opbrengst bij kweek en histologie.'],
+biopt:['Spondylodiscitisbiopt','Unipediculair traject met craniale angulatie (hier ± 37° craniaal en ± 16° mediaal): via de pediculus van de onderste wervel schuin omhoog door het corpus, de dekplaat en de discus tot net in de sluitplaat van de wervel erboven.','Het traject is steil, dus de naald loopt dicht langs de craniale pediculuswand; het foramen intervertebrale ligt direct craniaal daarvan. Controleer in AP en lateraal. Neem kernen voor kweek (eventueel ook mycobacteriën) en histologie, bij een stabiele patiënt bij voorkeur vóór start van antibiotica. Alternatieven: een posterolaterale transdiscale of een CT-geleide benadering.'],
+pediculus:['Pediculus','Korte, ovale botbrug tussen corpus en wervelboog, hoger dan breed. Begrenst het foramen intervertebrale craniaal en caudaal. Op een AP-opname de "uilenogen".','Transpediculaire toegang voor vertebroplastiek en biopsie: insteek in het bovenbuitenkwadrant op AP; de naaldtip passeert de mediale pediculuswand op AP pas als hij op lateraal de achterwand van het corpus heeft bereikt. Pedikelschroeven. "Winking owl" bij pediculusdestructie door metastase.'],
+lamina:['Lamina','Platte botplaat die van pediculus naar de middellijn loopt en met de contralaterale lamina het dak van het wervelkanaal vormt. Aanhechting van het ligamentum flavum.','Laminectomie of laminotomie bij stenose; interlaminaire toegang voor epidurale injectie. Hypertrofie van het lig. flavum draagt bij aan centrale en recessusstenose.'],
+pars:['Pars interarticularis','Smal botstuk tussen processus articularis superior en inferior, op de overgang van pediculus naar lamina.','Spondylolyse (stressfractuur), meestal L5; de "halsband" van de Scottie dog op de schuine opname. Bilateraal kan dit leiden tot isthmische spondylolisthesis.'],
+spinosus:['Processus spinosus','Lumbaal breed, horizontaal en bijlvormig. Aanhechting van de ligg. supra- en interspinalia en de paravertebrale spieren.','Palpatoir oriëntatiepunt (lijn van Tuffier ± L4); Baastrup ("kissing spines"); interspinale spacers.'],
+transversus:['Processus transversus','Lumbaal lang en dun; ontwikkelingsgeschiedenis als ribrudiment (processus costalis). Aanhechting van m. psoas major, m. quadratus lumborum en fascia thoracolumbalis.','Geïsoleerde fracturen na trauma, vaak met abdominaal letsel; L3 heeft meestal de langste. Landmark voor de ramus medialis in de groeve met de proc. art. superior.'],
+artsup:['Processus articularis superior','Stijgt op vanaf de overgang pediculus–lamina; het facet is concaaf en kijkt naar dorsomediaal. Draagt dorsaal de processus mammillaris.','Facetartrose en -hypertrofie (recessusstenose), facetinfiltratie. De ramus medialis loopt in de groeve tussen proc. art. superior en proc. transversus: doel bij mediale-takblokkade en RF-denervatie.'],
+artinf:['Processus articularis inferior','Daalt af vanaf de lamina; het convexe facet kijkt naar ventrolateraal en articuleert met de proc. art. superior van de wervel eronder (zygapofysair gewricht).','Synoviale facetcyste; gelockte of gesprongen facetten bij flexie-distractieletsel.'],
+foramen:['Foramen vertebrale','Lumbaal driehoekig; bevat de durale zak met cauda equina, epiduraal vet en de plexus venosus vertebralis internus. Begrensd door corpusachterwand, pediculi, laminae en lig. flavum. Het gele volume toont de durale zak schematisch.','Centrale stenose (AP-diameter < 10 mm absoluut, 10–13 mm relatief). Cementlekkage in de epidurale veneuze plexus.'],
+vene:['V. basivertebralis','Y-vormige vene in het spongieuze bot die via een foramen midden in de achterwand draineert naar de plexus venosus vertebralis internus anterior (plexus van Batson). Zichtbaar met een sagittale of axiale doorsnede of transparant bot.','Klepvrije route voor hematogene metastasering. Bij vertebroplastiek een route voor cementlekkage naar epiduraal of systemisch veneus (cementlongembolie).'],
+naald:['Transpediculaire naald','Bipediculaire benadering (11–13G). Traject via de pediculus, naar mediaal convergerend (hier ± 20°), tip in het voorste derde van het corpus.','Doorlichting in twee richtingen. Op AP start in het bovenbuitenkwadrant van de pediculus; op lateraal moet de tip voorbij de achterwand zijn voordat de mediale pediculuswand op AP wordt gepasseerd.'],
+cement:['PMMA-cement','Cementdepot in het voorste twee derde van het corpus, idealiter over beide helften verdeeld en van eindplaat tot eindplaat.','Injecteren onder continue doorlichting; stoppen bij lekkage of wanneer het cement het achterste kwart van het corpus nadert.']};
+const SHORT={corpus:'Corpus',eindplaat:'Eindplaat',pediculus:'Pediculus',lamina:'Lamina',pars:'Pars interarticularis',spinosus:'Proc. spinosus',transversus:'Proc. transversus',artsup:'Proc. art. superior',artinf:'Proc. art. inferior',foramen:'Foramen vertebrale',vene:'V. basivertebralis',discus:'Discus',dekplaat:'Dekplaat',sluitplaat:'Sluitplaat',biopt:'Bioptnaald',naald:'VP-naald',cement:'Cement'};
+const BIOK=new Set(['discus','dekplaat','sluitplaat','biopt']),VPK=new Set(['naald','cement']);
+const KB=['corpus','pediculus','lamina','pars','transversus','artsup','artinf','spinosus'];
+const PAL={corpus:0xe7d8b6,pediculus:0xe2a35a,lamina:0x8fb8a8,pars:0x5f9e8f,spinosus:0xcf8d9e,transversus:0x9aaad8,artsup:0xd8c35a,artinf:0xb48acb};
+const BONE=0xe6dcc6,ACC=0xff4d3d,UPY=37;
+
+// ---------- renderer & scene
+const view=$('#view');
+const renderer=new THREE.WebGLRenderer({antialias:true,stencil:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.localClippingEnabled=true;renderer.setClearColor(0x000000,0);
+view.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,1,3000);camera.position.set(98,60,72);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.target.set(0,0,-15);controls.minDistance=40;controls.maxDistance=600;controls.autoRotateSpeed=1.2;
+scene.add(new THREE.HemisphereLight(0xfff4e4,0x2a2e33,1.15));
+const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(60,80,40);camera.add(key);scene.add(camera);
+const rimL=new THREE.DirectionalLight(0xc4d6ff,.55);rimL.position.set(-80,-40,-90);scene.add(rimL);
+const plane=new THREE.Plane(new THREE.Vector3(-1,0,0),1e4);const clips=[plane];
+
+// ---------- shape primitives (mm; y craniaal, z ventraal, x = links van de patiënt)
+function kid(t){const x=22*Math.cos(t),s=Math.sin(t);return[x,16*s+6*Math.exp(-((x/10)**2))*Math.max(0,-s)]}
+const NT=2048,RT=new Float32Array(NT);
+{const S=[];for(let i=0;i<8192;i++){const[x,z]=kid(i/8192*2*Math.PI);S.push([Math.atan2(z,x),Math.hypot(x,z)])}S.sort((a,b)=>a[0]-b[0]);
+ let j=0;for(let i=0;i<NT;i++){const f=-Math.PI+(i+.5)/NT*2*Math.PI;while(j<S.length-2&&S[j+1][0]<f)j++;const a=S[j],b=S[j+1],t=b[0]>a[0]?Math.min(1,Math.max(0,(f-a[0])/(b[0]-a[0]))):0;RT[i]=a[1]+(b[1]-a[1])*t}}
+const Rof=(x,z)=>RT[Math.min(NT-1,((Math.atan2(z,x)+Math.PI)/(2*Math.PI)*NT)|0)];
+const smin=(a,b,k)=>{const h=Math.max(0,Math.min(1,.5+.5*(b-a)/k));return b+(a-b)*h-k*h*(1-h)};
+function corpusD(x,y,z){const r=Math.sqrt(x*x+z*z),ay=Math.abs(y);if(ay>17||r>28)return Math.max(ay-13.5,r-22.5);
+ const R=Rof(x,z),W=ay<11.5?1-.075*(1-((y/11.5)**2)):1,rho=Math.min(r/R,1);
+ return -smin(-(r-R*W),-(ay-(13.5-1.2*(1-rho*rho))),2.4)}
+const UP=new THREE.Vector3(0,1,0),FW=new THREE.Vector3(0,0,1);
+function frame(a,b){a=new THREE.Vector3(...a);b=new THREE.Vector3(...b);const d=b.clone().sub(a),L=d.length();d.normalize();
+ const X=new THREE.Vector3().crossVectors(d,Math.abs(d.y)>.9?FW:UP).normalize(),Z=new THREE.Vector3().crossVectors(X,d);return{a,b,d,L,X,Z,c:a.clone().add(b).multiplyScalar(.5)}}
+function bar(a,b,rx,rz,seg=28){const f=frame(a,b),r=Math.min(rx,rz),g=new THREE.CapsuleGeometry(r,f.L,8,seg);g.scale(rx/r,1,rz/r);
+ g.applyMatrix4(new THREE.Matrix4().makeBasis(f.X,f.d,f.Z).setPosition(f.c));return g}
+const PARTS=[['pediculus',[12.5,4,-7],[15,4,-23],4.5,7,3.5],['lamina',[15,0,-24],[1,-3,-33],3.2,8.5,2.5],['pars',[15,-2,-25],[10,-10,-31],3,3.6,2.5],
+ ['transversus',[14,4.5,-21],[40,5,-24],4.5,3.4,3],['artsup',[15.5,5,-24],[17,19,-28],4.2,6,2.5],['artinf',[8.5,-6,-32],[10,-21,-33],4,5.2,2.5]];
+const PR=[];
+function addPrim(k,a,b,rx,rz,bl){const f=frame(a,b),r=Math.min(rx,rz);PR.push({ki:KB.indexOf(k),cx:f.c.x,cy:f.c.y,cz:f.c.z,X:f.X.toArray(),d:f.d.toArray(),Z:f.Z.toArray(),h:f.L/2,r,sx:r/rx,sz:r/rz,R:f.L/2+Math.max(rx,rz)+bl+4,bl})}
+for(const s of[1,-1])for(const[k,a,b,rx,rz,bl]of PARTS)addPrim(k,[a[0]*s,a[1],a[2]],[b[0]*s,b[1],b[2]],rx,rz,bl);
+addPrim('spinosus',[0,-2,-30],[0,-7,-57],3.2,9,3);
+function capD(P,x,y,z){const qx=x-P.cx,qy=y-P.cy,qz=z-P.cz,q2=qx*qx+qy*qy+qz*qz;if(q2>P.R*P.R)return Math.sqrt(q2)-P.R+P.bl+4;
+ const u=(qx*P.X[0]+qy*P.X[1]+qz*P.X[2])*P.sx,v=qx*P.d[0]+qy*P.d[1]+qz*P.d[2],w=(qx*P.Z[0]+qy*P.Z[1]+qz*P.Z[2])*P.sz,vc=v<-P.h?-P.h:v>P.h?P.h:v;
+ return Math.sqrt(u*u+(v-vc)*(v-vc)+w*w)-P.r}
+function boneD(x,y,z){let d=corpusD(x,y,z);for(const P of PR){const c=capD(P,x,y,z);if(c<d+P.bl)d=smin(d,c,P.bl)}return d}
+const DS=new Float32Array(8);
+function partDs(x,y,z){DS.fill(1e3);DS[0]=corpusD(x,y,z);for(const P of PR){const d=capD(P,x,y,z);if(d<DS[P.ki])DS[P.ki]=d}return DS}
+function keyAt(p){const D=partDs(p.x,p.y,p.z);let m=0;for(let i=1;i<8;i++)if(D[i]<D[m])m=i;return KB[m]}
+
+// ---------- surface nets: one smooth closed surface from the blended distance field
+function nets(F,nx,ny,nz,o,h,iso){
+ const I=(i,j,k)=>i+nx*(j+ny*k),C=(i,j,k)=>i+(nx-1)*(j+(ny-1)*k),cid=new Int32Array((nx-1)*(ny-1)*(nz-1)).fill(-1),pos=[],idx=[],v=new Float32Array(8);
+ const E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){let m=0;
+  for(let c=0;c<8;c++){v[c]=F[I(i+(c&1),j+(c>>1&1),k+(c>>2&1))]-iso;if(v[c]<0)m|=1<<c}
+  if(m===0||m===255)continue;let sx=0,sy=0,sz=0,n=0;
+  for(const[a,b]of E){if((v[a]<0)===(v[b]<0))continue;const t=v[a]/(v[a]-v[b]);
+   sx+=(a&1)+((b&1)-(a&1))*t;sy+=(a>>1&1)+((b>>1&1)-(a>>1&1))*t;sz+=(a>>2&1)+((b>>2&1)-(a>>2&1))*t;n++}
+  cid[C(i,j,k)]=pos.length/3;pos.push(o[0]+(i+sx/n)*h,o[1]+(j+sy/n)*h,o[2]+(k+sz/n)*h)}
+ const q=(a,b,c,d,s)=>{a=cid[a];b=cid[b];c=cid[c];d=cid[d];if(s)idx.push(a,b,c,a,c,d);else idx.push(a,c,b,a,d,c)};
+ for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const s0=F[I(i,j,k)]<iso;
+  if(s0!==(F[I(i+1,j,k)]<iso))q(C(i,j-1,k-1),C(i,j,k-1),C(i,j,k),C(i,j-1,k),s0);
+  if(s0!==(F[I(i,j+1,k)]<iso))q(C(i-1,j,k-1),C(i-1,j,k),C(i,j,k),C(i,j,k-1),s0);
+  if(s0!==(F[I(i,j,k+1)]<iso))q(C(i-1,j-1,k),C(i,j-1,k),C(i,j,k),C(i-1,j,k),s0)}
+ const g=new THREE.BufferGeometry(),P=new Float32Array(pos),N=new Float32Array(pos.length),e=.25;
+ for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2];let gx=boneD(x+e,y,z)-boneD(x-e,y,z),gy=boneD(x,y+e,z)-boneD(x,y-e,z),gz=boneD(x,y,z+e)-boneD(x,y,z-e);const l=Math.hypot(gx,gy,gz)||1;N[i]=gx/l;N[i+1]=gy/l;N[i+2]=gz/l}
+ g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx),1));return g}
+function buildBone(){const h=.6,o=[-48,-29,-64],nx=161,ny=94,nz=141,F=new Float32Array(nx*ny*nz);let n=0;
+ for(let k=0;k<nz;k++){const z=o[2]+k*h;for(let j=0;j<ny;j++){const y=o[1]+j*h;for(let i=0;i<nx;i++)F[n++]=boneD(o[0]+i*h,y,z)}}
+ return[nets(F,nx,ny,nz,o,h,0),nets(F,nx,ny,nz,o,h,-1.3)]}
+
+// ---------- lathe shapes (disc, nucleus) on the same kidney outline
+function lathe(P,dz=0,N=96){const pos=[],idx=[];
+ for(const[s,y]of P)for(let i=0;i<N;i++){const[x,z]=kid(i/N*Math.PI*2);pos.push(x*s,y,z*s+dz)}
+ for(let j=0;j<P.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,c=a+N,d=b+N;idx.push(a,c,b,b,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+ const n=g.attributes.normal;for(let i=0;i<N;i++){n.setXYZ(i,0,-1,0);n.setXYZ(n.count-1-i,0,1,0)}return g}
+const discP=[];for(let i=0;i<=8;i++){const s=i/8*.9;discP.push([s,13.6-1.2*(1-s*s)])}
+discP.push([.95,13.6],[1,14.2],[1.025,15.6],[1.035,18.5],[1.025,21.4],[1,22.8],[.95,23.4]);
+for(let i=8;i>=0;i--){const s=i/8*.9;discP.push([s,23.4+1.2*(1-s*s)])}
+const nucP=[];for(let i=0;i<=16;i++){const t=i/16*Math.PI;nucP.push([.46*Math.sin(t),18.5-3.4*Math.cos(t)])}
+const discG=lathe(discP),nucG=lathe(nucP,-1.5);
+
+// ---------- materials & meshes
+const mats={},pickables=[];
+const boneMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:0,clippingPlanes:clips,side:THREE.DoubleSide});
+const mat=(k,o)=>mats[k]||(mats[k]=new THREE.MeshStandardMaterial({roughness:.5,clippingPlanes:clips,...o}));
+function addMesh(k,g,m,y=0){const me=new THREE.Mesh(g,m);me.userData.key=k;me.position.y=y;me.renderOrder=10;scene.add(me);pickables.push(me);return me}
+const sac=new THREE.Mesh(bar([0,-34,-19],[0,70,-19],7.5,6.5),new THREE.MeshStandardMaterial({color:0xffd24a,transparent:true,opacity:.45,depthWrite:false,clippingPlanes:clips}));sac.visible=false;sac.renderOrder=12;scene.add(sac);
+const veinG=[bar([0,0,-10.6],[0,0,-3],1.4,1.4,16),bar([0,0,-3],[7,.5,4],1,1,16),bar([0,0,-3],[-7,.5,4],1,1,16)];
+veinG.forEach(g=>addMesh('vene',g,mat('vene',{color:0x9a2638,roughness:.45})));
+const cg=new THREE.SphereGeometry(1,64,40);{const p=cg.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=1+.09*Math.sin(v.x*7+v.y*3)*Math.cos(v.z*6-v.y*4)+.05*Math.sin(v.y*11+v.z*5);p.setXYZ(i,v.x*12*n,v.y*8.5*n+.5,v.z*8*n+4)}cg.computeVertexNormals()}
+const vp=[addMesh('cement',cg,mat('cement',{color:0xeaf0f4,roughness:.35}))],vpG=[];
+const steel=()=>mat('naald',{color:0xb7c0c9,metalness:.85,roughness:.28});
+function needle(T,M,len,r,key,store,out){const d=M.clone().sub(T).normalize(),O=T.clone().addScaledVector(d,len),H=O.clone().addScaledVector(d,12);
+ for(const g of[bar(T.toArray(),O.toArray(),r,r,18),bar(O.toArray(),H.toArray(),r+3,r+3,24)]){store.push(g);out.push(addMesh(key,g,key==='biopt'?mat('biopt',{color:0xc5ccd3,metalness:.85,roughness:.25}):steel()))}return d}
+for(const s of[1,-1])needle(new THREE.Vector3(4.5*s,.5,6),new THREE.Vector3(14*s,3,-18),92,1.3,'naald',vpG,vp);
+const BT=new THREE.Vector3(5,25.5,10.3),BQ=new THREE.Vector3(14.5,.5,-23),bio=[],bioG=[];
+const BD=needle(BT,BQ,105,1.5,'biopt',bioG,bio);
+const disc=addMesh('discus',discG,mat('discus',{color:0xb6c8d1,roughness:.55,side:THREE.DoubleSide}));
+const nuc=addMesh('discus',nucG,mat('nucleus',{color:0x7fa9c0,roughness:.4}));
+bio.push(disc,nuc);
+let boneLo,boneUp,W,nv;
+
+// ---------- stencil capping: fills the cut face wherever the plane lies inside a closed volume
+function trab(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#93463a';x.fillRect(0,0,512,512);
+ let sd=11;const R=()=>(sd=sd*16807%2147483647)/2147483647;x.strokeStyle='#efdcc0';x.lineCap='round';
+ for(let i=0;i<700;i++){const px=R()*512,py=R()*512,a=R()*6.283,l=12+R()*26,w=1.6+R()*3;
+  for(const ox of[-512,0,512])for(const oy of[-512,0,512]){x.lineWidth=w;x.beginPath();x.moveTo(px+ox,py+oy);x.quadraticCurveTo(px+ox+Math.cos(a+.7)*l*.6,py+oy+Math.sin(a+.7)*l*.6,px+ox+Math.cos(a)*l,py+oy+Math.sin(a)*l);x.stroke()}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);t.colorSpace=THREE.SRGBColorSpace;return t}
+function lam(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#bfd0d8';x.fillRect(0,0,256,256);
+ x.strokeStyle='rgba(120,145,160,.55)';x.lineWidth=2;for(let i=0;i<256;i+=9){x.beginPath();x.moveTo(0,i);for(let X=0;X<=256;X+=16)x.lineTo(X,i+2*Math.sin(X/40+i));x.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(30,30);t.colorSpace=THREE.SRGBColorSpace;return t}
+const groups={};let order=1;
+function stencilGroup(name,items,capOpts){const grp=new THREE.Group();
+ const base={depthWrite:false,depthTest:false,colorWrite:false,stencilWrite:true,stencilFunc:THREE.AlwaysStencilFunc,clippingPlanes:clips};
+ const inc=THREE.IncrementWrapStencilOp,dec=THREE.DecrementWrapStencilOp,rep=THREE.ReplaceStencilOp;
+ const back=new THREE.MeshBasicMaterial({...base,side:THREE.BackSide,stencilFail:inc,stencilZFail:inc,stencilZPass:inc});
+ const front=new THREE.MeshBasicMaterial({...base,side:THREE.FrontSide,stencilFail:dec,stencilZFail:dec,stencilZPass:dec});
+ grp.userData.up=[];
+ for(const it of items){const[g,y=0]=Array.isArray(it)?it:[it];for(const m of[back,front]){const me=new THREE.Mesh(g,m);me.position.y=y;me.renderOrder=order;grp.add(me);if(y)grp.userData.up.push(me)}}
+ const cap=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({roughness:.9,side:THREE.DoubleSide,stencilWrite:true,stencilRef:0,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:rep,stencilZFail:rep,stencilZPass:rep,...capOpts}));
+ cap.renderOrder=order+.1;cap.onAfterRender=r=>r.clearStencil();grp.add(cap);grp.userData.cap=cap;grp.visible=false;scene.add(grp);groups[name]=grp;order++}
+
+// ---------- labels
+const LABS=[['corpus',[17,4,10]],['eindplaat',[0,13.7,3]],['pediculus',[17,10,-15]],['lamina',[6,5.5,-31.5]],['pars',[15.5,-7,-28]],['spinosus',[0,5,-50]],
+ ['transversus',[34,8.5,-23]],['artsup',[18,21,-28]],['artinf',[11,-24,-34]],['foramen',[0,10,-20]],['vene',[0,-3.5,-10.4]],['naald',[30,9,-62]],
+ ['discus',[23,18.5,1]],['dekplaat',[9.6,13.5,-5.7]],['sluitplaat',[5.8,23.5,7.6]],['biopt',BQ.clone().addScaledVector(BD,55).toArray()]];
+const labsEl=$('#labs');
+const labs=LABS.map(([k,p])=>{const b=document.createElement('button');b.className='lab';b.dataset.k=k;b.innerHTML='<i></i><span></span>';b.querySelector('span').textContent=SHORT[k];labsEl.append(b);return{k,b,p:new THREE.Vector3(...p)}});
+labsEl.addEventListener('click',e=>{const b=e.target.closest('.lab');if(b)select(b.dataset.k)});
+
+// ---------- state & UI
+const st={sel:null,clip:'none',labels:true,color:false,trans:false,vp:false,bio:false};
+const chips=$('#chips');
+function renderChips(){chips.innerHTML=Object.keys(SHORT).filter(k=>(!BIOK.has(k)||st.bio)).map(k=>`<button class="c${k===st.sel?' on':''}" data-k="${k}">${SHORT[k]}</button>`).join('')}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(st.sel===b.dataset.k?null:b.dataset.k)});
+function renderInfo(){const el=$('#info');
+ if(!st.sel){el.innerHTML='<h2>Klik op een structuur</h2><p>Kies een onderdeel in het model, op een label of in de lijst hieronder. Met <b>Doorsnede</b> snijd je het model open: de schil toont de cortex, het rode patroon de spongiosa met merg.</p><p class="note">Schematisch onderwijsmodel; vormen en maten zijn benaderd en niet patiëntspecifiek.</p>';return}
+ const[t,b,c]=INFO[st.sel];el.innerHTML='<h2></h2><p class="b"></p><p class="clin"><b>Klinisch</b> · <span></span></p>';
+ el.querySelector('h2').textContent=t;el.querySelector('.b').textContent=b;el.querySelector('.clin span').textContent=c}
+const BONEC=new THREE.Color(BONE),ACCC=new THREE.Color(ACC),PALC=KB.map(k=>new THREE.Color(PAL[k]));
+function paint(){if(!boneLo)return;const s=st.sel,ki=KB.indexOf(s);
+ for(const[me,up]of[[boneLo,false],[boneUp,true]]){const col=me.geometry.attributes.color.array,pos=me.geometry.attributes.position.array,f=up?.9:1;
+  for(let v=0;v<nv;v++){let r=0,g=0,b=0;const o=v*9;
+   if(st.color){for(let i=0;i<8;i++){const w=W[o+i];r+=w*PALC[i].r;g+=w*PALC[i].g;b+=w*PALC[i].b}}else{r=BONEC.r;g=BONEC.g;b=BONEC.b}
+   r*=f;g*=f;b*=f;const y=pos[v*3+1];
+   let hl=ki>=0?W[o+ki]:s==='eindplaat'?W[o+8]:s==='dekplaat'&&!up&&y>0?W[o+8]:s==='sluitplaat'&&up&&y<0?W[o+8]:0;hl*=.72;
+   col[v*3]=r+(ACCC.r-r)*hl;col[v*3+1]=g+(ACCC.g-g)*hl;col[v*3+2]=b+(ACCC.b-b)*hl}
+  me.geometry.attributes.color.needsUpdate=true}}
+function select(k){
+ if(k&&VPK.has(k)&&!st.vp){$('#tVp').checked=true;setVp(true)}
+ if(k&&BIOK.has(k)&&!st.bio){$('#tBio').checked=true;setBio(true,false)}
+ st.sel=k;
+ for(const[n,m]of Object.entries(mats)){const on=n===k||(k==='discus'&&n==='nucleus');m.emissive.setHex(on?ACC:0);m.emissiveIntensity=on?.5:0}
+ sac.visible=k==='foramen';paint();renderChips();
+ labs.forEach(l=>l.b.classList.toggle('on',l.k===k));renderInfo()}
+function setVp(on){st.vp=on;vp.forEach(m=>m.visible=on);syncGroups()}
+function setBio(on,move=true){st.bio=on;bio.forEach(m=>m.visible=on);if(boneUp)boneUp.visible=on;$('#cNaald').hidden=!on;
+ if(!on&&st.clip==='naald')setClip('none');
+ if(!on&&BIOK.has(st.sel))select(null);else renderChips();
+ syncGroups();if(on&&move){select('biopt');setClip('naald')}else if(move)go('schuin')}
+function syncGroups(){if(!groups.cortex)return;const c=st.clip!=='none';
+ groups.cortex.visible=groups.medulla.visible=groups.vene.visible=c;
+ for(const n of['cortex','medulla'])groups[n].userData.up.forEach(m=>m.visible=st.bio);
+ groups.disc.visible=groups.nucleus.visible=groups.biopt.visible=c&&st.bio;groups.cement.visible=groups.naald.visible=c&&st.vp}
+function setTrans(on){st.trans=on;for(const m of[boneMat,mats.discus]){m.transparent=on;m.opacity=on?.28:1;m.depthWrite=!on;m.needsUpdate=true}}
+
+// ---------- clipping
+const BN=new THREE.Vector3(-(BT.z-BQ.z),0,BT.x-BQ.x).normalize();if(BN.x>0)BN.negate();
+const CL={sag:{n:[-1,0,0],c0:0,s:1,min:-40,max:40,v:0,lab:'Rechts ← → links (x)',view:'lateraal'},ax:{n:[0,1,0],c0:0,s:-1,min:-26,max:60,v:1,lab:'Caudaal ← → craniaal (y)',view:'axiaal'},
+ cor:{n:[0,0,-1],c0:0,s:1,min:-60,max:18,v:-2,lab:'Dorsaal ← → ventraal (z)',view:'anterior'},naald:{n:BN.toArray(),c0:-BN.dot(BT),s:1,min:-15,max:15,v:0,lab:'Mediaal ← → lateraal',view:'naald'}};
+const posEl=$('#pos');
+function applyClip(){const c=CL[st.clip];
+ if(!c){plane.normal.set(-1,0,0);plane.constant=1e4}else{plane.normal.set(...c.n);plane.constant=c.c0+c.s*+posEl.value}
+ const p=plane.coplanarPoint(new THREE.Vector3());
+ for(const g of Object.values(groups)){const cap=g.userData.cap;cap.position.copy(p);cap.lookAt(p.clone().add(plane.normal))}
+ $('#posv').textContent=(+posEl.value).toFixed(1).replace('.0','')+' mm';syncGroups()}
+function setClip(m){st.clip=m;$('#clip').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===m));
+ const c=CL[m];$('#posw').classList.toggle('dis',!c);if(c){posEl.min=c.min;posEl.max=c.max;posEl.value=c.v;$('#posl').textContent=c.lab;go(c.view)}applyClip()}
+$('#clip').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setClip(b.dataset.c)});
+posEl.addEventListener('input',applyClip);
+
+// ---------- views
+const VIEWS={schuin:['Schuin',[98,60,87]],anterior:['Anterior',[0,0,155]],lateraal:['Lateraal (anterior links)',[170,0,0]],posterior:['Posterior',[0,10,-157]],craniaal:['Craniaal',[0,180,-.5]],axiaal:['Axiaal, van caudaal (radiologisch)',[0,-180,.5]],naald:['Langs het biopttraject',BN.clone().negate().multiplyScalar(165).toArray()]};
+$('#views').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='naald').map(([k,[n]])=>`<button data-v="${k}">${n.split(' ')[0].replace(',','')}</button>`).join('');
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+let tween=null;
+function go(k){const[name,off]=VIEWS[k];$('#vname').textContent=name;const sc=st.bio?1.5:1;
+ const t0=controls.target.clone(),t1=new THREE.Vector3(...(st.bio?[0,15,-12]:[0,0,-15])),o0=camera.position.clone().sub(t0),o1=new THREE.Vector3(...off).multiplyScalar(sc);
+ const l0=o0.length(),l1=o1.length(),q=new THREE.Quaternion().setFromUnitVectors(o0.clone().normalize(),o1.clone().normalize()),qi=new THREE.Quaternion(),t=performance.now(),D=reduce?1:700;
+ tween=()=>{const k2=Math.min(1,(performance.now()-t)/D),e=k2<.5?2*k2*k2:1-((-2*k2+2)**2)/2;
+  controls.target.lerpVectors(t0,t1,e);const dir=o0.clone().normalize().applyQuaternion(qi.identity().slerp(q,e));
+  camera.position.copy(controls.target).addScaledVector(dir,l0+(l1-l0)*e);if(k2>=1)tween=null}}
+controls.addEventListener('start',()=>{tween=null;$('#vname').textContent=''});
+
+// ---------- toggles
+$('#tLab').onchange=e=>{st.labels=e.target.checked};
+$('#tCol').onchange=e=>{st.color=e.target.checked;paint()};
+$('#tTr').onchange=e=>setTrans(e.target.checked);
+$('#tVp').onchange=e=>{setVp(e.target.checked);if(!e.target.checked&&VPK.has(st.sel))select(null)};
+$('#tBio').onchange=e=>setBio(e.target.checked);
+$('#tRot').onchange=e=>{controls.autoRotate=e.target.checked};
+
+// ---------- picking: a back-face hit means the click landed on the cut surface of that object
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
+const kept=h=>h.object.visible&&plane.distanceToPoint(h.point)>=-.01;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+ const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+ const all=ray.intersectObjects(pickables,false).filter(kept);
+ const h=st.trans?(all.find(x=>!x.object.userData.bone&&x.object!==disc)||all[0]):all[0];
+ if(!h){select(null);return}let k=h.object.userData.key;
+ if(h.object.userData.bone){const p=h.point.clone();p.y-=h.object.position.y;k=keyAt(p);const up=h.object===boneUp;
+  const fn=h.face.normal,back=fn.dot(ray.ray.direction)>0;
+  if(k==='corpus'&&!back&&Math.abs(fn.y)>.7&&Math.abs(p.y)>9)k=st.bio&&!up&&p.y>0?'dekplaat':st.bio&&up&&p.y<0?'sluitplaat':'eindplaat'}
+ select(k)});
+
+// ---------- labels with occlusion check
+const v3=new THREE.Vector3(),occ=new THREE.Raycaster();
+function placeLabels(check){const Wd=view.clientWidth,H=view.clientHeight;
+ for(const l of labs){const show=st.labels&&(!VPK.has(l.k)||st.vp)&&(!BIOK.has(l.k)||st.bio)&&!(l.k==='eindplaat'&&st.bio)&&(st.clip==='none'||plane.distanceToPoint(l.p)>=-1||l.k==='vene');
+  l.b.classList.toggle('off',!show);if(!show)continue;
+  v3.copy(l.p).project(camera);if(v3.z>1){l.b.classList.add('off');continue}
+  const x=(v3.x+1)/2*Wd,y=(1-v3.y)/2*H,left=x<Wd/2;l.b.classList.toggle('l',left);
+  l.b.style.transform=`translate(${left?x-l.b.offsetWidth+4.5:x-4.5}px,${y-l.b.offsetHeight/2}px)`;
+  if(check){if(st.trans){l.b.classList.remove('hid');continue}
+   const d=l.p.clone().sub(camera.position),dist=d.length();occ.set(camera.position,d.normalize());
+   const h=occ.intersectObjects(pickables,false).find(kept);
+   const behindCut=st.clip!=='none'&&l.k!=='vene'&&plane.distanceToPoint(camera.position)<0&&plane.distanceToPoint(l.p)>2;
+   l.b.classList.toggle('hid',behindCut||(!!h&&h.distance<dist-2.5))}}}
+
+new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe(view);
+setVp(false);setBio(false,false);renderInfo();renderChips();
+let f=0;renderer.setAnimationLoop(()=>{if(tween)tween();controls.update();renderer.render(scene,camera);placeLabels(++f%3===0)});
+
+// ---------- build the blended bone surface after first paint
+setTimeout(()=>{
+ const[outer,inner]=buildBone();nv=outer.attributes.position.count;W=new Float32Array(nv*9);
+ const P=outer.attributes.position.array,N=outer.attributes.normal.array;
+ for(let v=0;v<nv;v++){const D=partDs(P[v*3],P[v*3+1],P[v*3+2]);let m=1e9;for(let i=0;i<8;i++)m=Math.min(m,D[i]);let s=0;
+  for(let i=0;i<8;i++){const w=Math.exp(-(D[i]-m)/1.1);W[v*9+i]=w;s+=w}for(let i=0;i<8;i++)W[v*9+i]/=s;
+  const ny=Math.abs(N[v*3+1]);W[v*9+8]=W[v*9]*Math.min(1,Math.max(0,(ny-.55)/.3))*(Math.abs(P[v*3+1])>8?1:0)}
+ const up=new THREE.BufferGeometry();for(const a of['position','normal'])up.setAttribute(a,outer.attributes[a]);up.setIndex(outer.index);
+ outer.setAttribute('color',new THREE.BufferAttribute(new Float32Array(nv*3),3));up.setAttribute('color',new THREE.BufferAttribute(new Float32Array(nv*3),3));
+ boneLo=addMesh('bone',outer,boneMat);boneLo.userData.bone=true;boneUp=addMesh('bone',up,boneMat,UPY);boneUp.userData.bone=true;boneUp.visible=st.bio;
+ stencilGroup('cortex',[outer,[outer,UPY]],{color:0xf2e9d6});
+ stencilGroup('medulla',[inner,[inner,UPY]],{map:trab()});
+ stencilGroup('disc',[discG],{map:lam()});
+ stencilGroup('nucleus',[nucG],{color:0x8db6cb,roughness:.5});
+ stencilGroup('vene',veinG,{color:0x7d1d2c});
+ stencilGroup('cement',[cg],{color:0xf5f8fa,roughness:.5});
+ stencilGroup('naald',vpG,{color:0x8f99a3,metalness:.6,roughness:.4});
+ stencilGroup('biopt',bioG,{color:0x9aa4ad,metalness:.6,roughness:.4});
+ paint();applyClip();$('#load').remove();
+ if(location.hash==='#biopt'){$('#tBio').checked=true;setBio(true)}},30);
+}
+</script>
+</body>
+</html>

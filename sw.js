@@ -12,7 +12,7 @@
 // automatisch opgeruimd bij activatie.
 // ══════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'ia-v6';
+const CACHE_VERSION = 'ia-v7';
 const FONT_CACHE    = 'ia-fonts-v1';   // fonts wijzigen niet; apart van de site-cache
 
 // Alles wat de site nodig heeft om volledig offline te werken.
@@ -33,6 +33,7 @@ const CORE = [
   '/mdo/shunt-mdo.html',
   '/mdo/vaatchirurgie-mdo.html',
   '/mdo/visceraal-mdo.html',
+  '/modellen/wervel-3d.html',
   '/non-vasculair/abcesdrainage.html',
   '/non-vasculair/ablatie-schildklier.html',
   '/non-vasculair/ascitesdrainage.html',
@@ -51,6 +52,7 @@ const CORE = [
   '/non-vasculair/ptcd.html',
   '/non-vasculair/schildkliercyste.html',
   '/non-vasculair/thoraxdrainage.html',
+  '/non-vasculair/wervelbiopt.html',
   '/non-vasculair/wissel-nefrodrain.html',
   '/oncologie/ablatie-lever.html',
   '/vasculair/bae.html',

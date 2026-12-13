@@ -55,6 +55,7 @@ const NAV_ITEMS = [
       { label: 'Schildklierablatie (RFA)', label_en: 'Thyroid ablation (RFA)', url: 'non-vasculair/ablatie-schildklier.html' },
       { label: 'Sclerosering Morel-Lavallée', label_en: 'Morel-Lavallée sclerotherapy', url: 'non-vasculair/morel-lavallee.html' },
       { label: 'Sclerosering schildkliercyste', label_en: 'Thyroid cyst sclerotherapy', url: 'non-vasculair/schildkliercyste.html' },
+      { label: 'Wervelbiopt', label_en: 'Vertebral biopsy', url: 'non-vasculair/wervelbiopt.html' },
     ]
   },
   {
